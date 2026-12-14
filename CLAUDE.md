@@ -16,6 +16,12 @@
 - When Erica is unfamiliar with something, explain it clearly
   and guide her through it rather than just doing it silently
 
+# Project Independence
+
+- This app is a fully personal project. Erica's employer is never a factor in its design or content.
+- Do not use or reference anything about her employer in code, copy, colors, fonts, sample data, Trello cards, commits, or the README.
+- Company tools (such as Figma) may be used as tools only. Nothing company-specific goes into the app, the public repo, or the public Trello board.
+
 # About The App
 
 - Name: Because, Why Not?
