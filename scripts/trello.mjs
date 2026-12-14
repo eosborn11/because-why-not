@@ -65,13 +65,66 @@ async function setupBoard() {
   console.log(JSON.stringify({ boardId: board.id, url: board.shortUrl, lists: created }, null, 2));
 }
 
-const commands = { whoami, 'setup-board': setupBoard };
+const BOARD_ID = '6b204688b8eedce6774474ff';
+
+async function listIdByName(name) {
+  const lists = await trello('GET', `/boards/${BOARD_ID}/lists`, { fields: 'name' });
+  const match = lists.find((l) => l.name.toLowerCase() === name.toLowerCase());
+  if (!match) {
+    throw new Error(`No list named "${name}". Lists: ${lists.map((l) => l.name).join(', ')}`);
+  }
+  return match.id;
+}
+
+// create-card "<List>" "<Card name>" ["<Description>"]
+async function createCard([listName, name, desc = '']) {
+  if (!listName || !name) throw new Error('Usage: create-card "<List>" "<Card name>" ["<Description>"]');
+  const card = await trello('POST', '/cards', {
+    idList: await listIdByName(listName),
+    name,
+    desc,
+    pos: 'bottom',
+  });
+  console.log(`Created "${card.name}" in ${listName}: ${card.shortUrl} (id ${card.id})`);
+}
+
+// move-card <cardId> "<List>"
+async function moveCard([cardId, listName]) {
+  if (!cardId || !listName) throw new Error('Usage: move-card <cardId> "<List>"');
+  const card = await trello('PUT', `/cards/${cardId}`, { idList: await listIdByName(listName), pos: 'bottom' });
+  console.log(`Moved "${card.name}" to ${listName}`);
+}
+
+// comment <cardId> "<Text>"
+async function comment([cardId, text]) {
+  if (!cardId || !text) throw new Error('Usage: comment <cardId> "<Text>"');
+  await trello('POST', `/cards/${cardId}/actions/comments`, { text });
+  console.log(`Commented on card ${cardId}`);
+}
+
+// cards  (lists every open card grouped by list)
+async function cards() {
+  const lists = await trello('GET', `/boards/${BOARD_ID}/lists`, { cards: 'open', card_fields: 'name,shortUrl' });
+  for (const list of lists) {
+    console.log(`\n${list.name}`);
+    for (const c of list.cards) console.log(`  - ${c.name} (${c.id}) ${c.shortUrl}`);
+  }
+}
+
+const commands = {
+  whoami,
+  'setup-board': setupBoard,
+  'create-card': createCard,
+  'move-card': moveCard,
+  comment,
+  cards,
+};
 const run = commands[process.argv[2]];
 if (!run) {
-  console.error(`Usage: node --env-file=.env scripts/trello.mjs <${Object.keys(commands).join('|')}>`);
+  console.error(`Usage: node --env-file=.env scripts/trello.mjs <${Object.keys(commands).join('|')}> [args]`);
   process.exit(1);
 }
-run().catch((err) => {
+run(process.argv.slice(3)).catch((err) => {
   console.error(err.message);
   process.exit(1);
 });
