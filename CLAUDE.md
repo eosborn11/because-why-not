@@ -87,25 +87,25 @@
 # MCPs Available
 
 - Figma: design files and specifications.
-- Trello: feature cards, approvals, and workflow.
+- Trello: feature cards, approvals, and workflow (via REST API script, see Trello Configuration).
 - GitHub: repositories, commits, and collaboration.
 - Filesystem: project files and directories.
 
 # Trello Configuration
 
-- Board URL: https://trello.com/b/zNOU278h
-- Board ID: `6b1c6ffa82248f8ff713f636`
-- Workspace ID: `654be7e7af521695a6abe347`
+- Board URL: https://trello.com/b/i5T7YsMA (public)
+- Board ID: `6b204688b8eedce6774474ff`
+- Workspace ID: `6939e7716ee0d8f83358586c`
 - Lists:
-  - Backlog: `6b1c6fffcb245ccbd0b482d9`
-  - In Design: `6b1c7001dc24dab7045622a3`
-  - Awaiting Approval: `6b1c70043c74e90b210425e6`
-  - Design Approved: `6b1c700691e66c50a0b0c110`
-  - In Development: `6b1c70097b7c470c0def5375`
-  - In Review: `6b1c700bb40c88e0ef8f5d25`
-  - Done: `6b1c700e9ae4a46f24019052`
+  - Backlog: `6b20468880f13a5dcee73b9f`
+  - In Design: `6b2046884dcebf9bf1fd8900`
+  - Awaiting Approval: `6b20468883f9087f9252f0ba`
+  - Design Approved: `6b2046896a11ca5911507e01`
+  - In Development: `6b2046893345dfb362c855e9`
+  - In Review: `6b2046894ee8eb6b78986096`
+  - Done: `6b2046898c9b40537f1a1b7a`
 
-Trello MCP calls may require ARIs: `ari:cloud:trello::board/workspace/<workspace-id>/<board-id>` and `ari:cloud:trello::list/workspace/<workspace-id>/<list-id>`.
+Trello is accessed through Trello's REST API with `scripts/trello.mjs` (no Atlassian MCP). Credentials `TRELLO_API_KEY` and `TRELLO_TOKEN` live in the gitignored `.env`. Run with `node --env-file=.env scripts/trello.mjs <command>`. The board is public, so keep card text free of anything private.
 
 # Folder Structure
 
