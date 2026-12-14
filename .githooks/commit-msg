@@ -1,0 +1,22 @@
+#!/bin/sh
+# Enforces the commit prefix list from CLAUDE.md.
+# Only the first line is checked, so trailers like Co-Authored-By are fine.
+
+subject=$(head -n 1 "$1")
+
+# Let git's own generated messages through.
+case "$subject" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+
+if ! printf '%s' "$subject" | grep -Eq '^(Feat|Fix|Style|Refactor|Setup|Docs|Test): .+'; then
+  echo "Commit rejected: start with a prefix, e.g. 'Feat: Add home screen'"
+  echo "Allowed prefixes: Feat, Fix, Style, Refactor, Setup, Docs, Test"
+  echo "Your message: $subject"
+  exit 1
+fi
+
+if [ "${#subject}" -gt 72 ]; then
+  echo "Commit rejected: first line is ${#subject} characters, keep it under 72."
+  exit 1
+fi
