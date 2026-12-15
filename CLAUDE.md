@@ -193,7 +193,7 @@ Hooks run by the harness, so they cannot be skipped. Everything lives in `.claud
 - `design-gate` (blocks edits): no code in `app/`, `screens/`, `components/`, `hooks/`, `store/`, `lib/`, `utils/` unless the active card (`.claude/current-card`) is in Design Approved or later and has a Figma link. Fails closed if Trello is unreachable.
 - `secrets-guard` (blocks edits, reads, and shell commands): never touch `.env`; never write key-shaped text into files. Use `node --env-file=.env ...` to run scripts.
 - `quality-gate` (on finish): runs `npm run typecheck` when TypeScript or JavaScript changed.
-- `.githooks/commit-msg`: commit prefix rules. `.githooks/pre-push`: blocks pushes with high or critical `npm audit` findings.
+- Git hooks (`.githooks/`): `commit-msg` enforces the prefix rules; `pre-commit` blocks staged env files and key-shaped text; `pre-push` runs the typecheck and blocks high or critical `npm audit` findings.
 
 Agents (`.claude/agents/`): `figma-planner` (plan from a spec before coding), `code-reviewer`, `security-reviewer`, `test-writer` (stops and asks before adding a test framework), `schema-designer` (proposes SQL and RLS, never applies it), `card-keeper` (Trello bookkeeping).
 
