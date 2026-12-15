@@ -102,6 +102,13 @@ async function comment([cardId, text]) {
   console.log(`Commented on card ${cardId}`);
 }
 
+// archive-card <cardId>
+async function archiveCard([cardId]) {
+  if (!cardId) throw new Error('Usage: archive-card <cardId>');
+  const card = await trello('PUT', `/cards/${cardId}`, { closed: 'true' });
+  console.log(`Archived "${card.name}"`);
+}
+
 // cards  (lists every open card grouped by list)
 async function cards() {
   const lists = await trello('GET', `/boards/${BOARD_ID}/lists`, { cards: 'open', card_fields: 'name,shortUrl' });
@@ -117,6 +124,7 @@ const commands = {
   'create-card': createCard,
   'move-card': moveCard,
   comment,
+  'archive-card': archiveCard,
   cards,
 };
 const run = commands[process.argv[2]];
