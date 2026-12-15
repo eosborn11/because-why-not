@@ -55,7 +55,7 @@
 
 - This project uses multiple AI tools together:
   - Claude (VS Code) → primary coding and architecture agent
-  - ChatGPT → supplementary research and planning
+  - ChatGPT → helps Erica's personality come through (it knows her well); every other tool here is a technical tool
   - Figma AI → design generation
   - Trello REST script (`scripts/trello.mjs`) → project management
   - GitHub (`gh` CLI and SSH) → version control
@@ -213,6 +213,7 @@ Erica approved placing screen functions and styles in `screens/` instead of besi
 Each screen has two cards: `Design: <Screen>` and `Build: <Screen>`. Work with no screen (for example Supabase setup) has a single Build card labeled Logic or Data.
 
 Design card:
+
 1. Created in Backlog.
 2. Claude moves it to In Design when Figma work starts.
 3. Claude moves it to Awaiting Approval when the design is ready, with the Figma links in the description.
@@ -220,6 +221,7 @@ Design card:
 5. Once Erica has also approved its Build card, Claude moves the Design card to Done.
 
 Build card:
+
 1. Created in Backlog.
 2. Erica gives the go-ahead by moving it to Design Approved (only Erica does this).
 3. `/start-card` moves it to In Development.
