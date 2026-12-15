@@ -40,3 +40,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Claude Code local state
+.claude/current-card
+.claude/settings.local.json

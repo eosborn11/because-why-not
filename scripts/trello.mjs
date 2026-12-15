@@ -109,6 +109,17 @@ async function archiveCard([cardId]) {
   console.log(`Archived "${card.name}"`);
 }
 
+// card-status <cardId>  (name, list, Figma links; exits 1 if not ready to build)
+async function cardStatus([cardId]) {
+  if (!cardId) throw new Error('Usage: card-status <cardId>');
+  const card = await trello('GET', `/cards/${cardId}`, { fields: 'name,desc,shortUrl', list: 'true', attachments: 'true' });
+  const text = `${card.desc || ''} ${(card.attachments || []).map((a) => a.url).join(' ')}`;
+  const figma = text.match(/https:\/\/www\.figma\.com\/[^\s)]+/g) || [];
+  console.log(JSON.stringify({ name: card.name, list: card.list?.name, url: card.shortUrl, figma }, null, 2));
+  const ready = ['Design Approved', 'In Development', 'In Review'].includes(card.list?.name) && figma.length > 0;
+  process.exit(ready ? 0 : 1);
+}
+
 // cards  (lists every open card grouped by list)
 async function cards() {
   const lists = await trello('GET', `/boards/${BOARD_ID}/lists`, { cards: 'open', card_fields: 'name,shortUrl' });
@@ -125,6 +136,7 @@ const commands = {
   'move-card': moveCard,
   comment,
   'archive-card': archiveCard,
+  'card-status': cardStatus,
   cards,
 };
 const run = commands[process.argv[2]];
