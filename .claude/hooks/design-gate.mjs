@@ -1,17 +1,24 @@
 #!/usr/bin/env node
-// PreToolUse (Edit|Write|MultiEdit): no app code until the Trello card is approved
+// PreToolUse (Edit|Write|MultiEdit|Bash): no app code until the Trello card is approved
 // (and, for UI cards, has a Figma spec; see scripts/lib/card-ready.mjs). Enforces the "Pre Hooks" in CLAUDE.md.
 // The active card is stored in .claude/current-card by the /start-card command.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, readInput, block, relPath, loadEnv } from './lib.mjs';
 import { isReady } from '../../scripts/lib/card-ready.mjs';
+import { writesToSrc } from './shell-writes.mjs';
 
 const GATED = ['src/'];
 
 const input = readInput();
-const file = relPath(input.tool_input?.file_path);
-if (!GATED.some((p) => file.startsWith(p))) process.exit(0);
+let file = relPath(input.tool_input?.file_path);
+if (input.tool_name === 'Bash') {
+  // Shell commands count too, when they write, move, or delete files under src/.
+  if (!writesToSrc(input.tool_input?.command, ROOT)) process.exit(0);
+  file = 'src/ (shell command)';
+} else if (!GATED.some((p) => file.startsWith(p))) {
+  process.exit(0);
+}
 
 const cardFile = join(ROOT, '.claude', 'current-card');
 if (!existsSync(cardFile)) {

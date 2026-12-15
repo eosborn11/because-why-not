@@ -267,7 +267,7 @@ These are checklists. `/finish-card` runs them.
 
 Hooks run by the harness, so they cannot be skipped. Everything lives in `.claude/`.
 
-- `design-gate` (blocks edits): no edits under `src/` (app, screens, components, hooks, store, lib, utils, constants) unless the active card (`.claude/current-card`) is in Design Approved or later and, for UI or unlabeled cards, has a Figma link (rule in `scripts/lib/card-ready.mjs`). Fails closed if Trello is unreachable.
+- `design-gate` (blocks edits and shell commands that write, move, or delete files under `src/`; the shell check is best-effort pattern matching in `.claude/hooks/shell-writes.mjs`, not a sandbox): no changes under `src/` (app, screens, components, hooks, store, lib, utils, constants) unless the active card (`.claude/current-card`) is in Design Approved or later and, for UI or unlabeled cards, has a Figma link (rule in `scripts/lib/card-ready.mjs`). Fails closed if Trello is unreachable.
 - `secrets-guard` (blocks edits, reads, and shell commands): never touch `.env`; never write key-shaped text into files. Use `node --env-file=.env ...` to run scripts.
 - `quality-gate` (on finish): runs `npm run typecheck` when TypeScript or JavaScript changed.
 - Git hooks (`.githooks/`): `commit-msg` enforces the prefix rules; `pre-commit` blocks staged env files and key-shaped text; `pre-push` runs the typecheck and blocks high or critical `npm audit` findings.
