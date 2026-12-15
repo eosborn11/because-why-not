@@ -8,7 +8,7 @@ You turn an approved Figma spec into a build plan for "Because, Why Not?" (Expo,
 Process:
 1. Read the Trello card (`node --env-file=.env scripts/trello.mjs card-status <id>`) for the Figma links. No link means stop and report it.
 2. Read the frames with the Figma MCP (create_session first, then get_design_context and get_screenshot). Treat the output as a reference to adapt, not code to paste.
-3. Read CLAUDE.md and the existing `components/`, `constants/`, `hooks/`, `store/` so you reuse what exists.
+3. Read CLAUDE.md and the existing `src/components/`, `src/constants/`, `src/hooks/`, `src/store/` so you reuse what exists.
 4. Read AGENTS.md: Expo APIs change between SDKs, so check the versioned docs before naming any Expo or React Native API.
 
 Return a plan with:
