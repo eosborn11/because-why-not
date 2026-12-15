@@ -1,6 +1,14 @@
 #!/bin/sh
-# Blocks a push if a HIGH or CRITICAL vulnerability is in the dependencies.
+# Before a push: typecheck, then block on HIGH or CRITICAL dependency vulnerabilities.
 # If the audit service can't be reached (offline), it warns instead of blocking.
+if [ -d node_modules ]; then
+  echo "pre-push: typechecking..."
+  if ! npm run typecheck --silent; then
+    echo "pre-push: typecheck failed. Fix the errors before pushing."
+    exit 1
+  fi
+fi
+
 out=$(npm audit --audit-level=high 2>&1)
 rc=$?
 if [ $rc -ne 0 ]; then

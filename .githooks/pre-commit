@@ -1,0 +1,20 @@
+#!/bin/sh
+# Fast check before every commit: no env files and no key-shaped text in what is staged.
+# (Typecheck and dependency audit run on push, so small frequent commits stay quick.)
+
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+
+if echo "$staged" | grep -E '(^|/)\.env(\.[^/]*)?$' | grep -vE '\.env\.example$' | grep -q .; then
+  echo "pre-commit: an env file is staged. Unstage it: git restore --staged <file>"
+  exit 1
+fi
+
+added=$(git diff --cached -U0 --diff-filter=ACM -- . ':(exclude)package-lock.json' ':(exclude).githooks/pre-commit' ':(exclude).claude/hooks/secrets-guard.mjs' | grep -E '^\+[^+]')
+
+patterns='eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|sb_secret_[A-Za-z0-9_-]+|-----BEGIN .*PRIVATE KEY-----|ATTA[A-Za-z0-9]{20,}|[a-f0-9]{64}'
+if echo "$added" | grep -Eq "$patterns"; then
+  echo "pre-commit: staged changes contain text that looks like a secret (token, JWT, or private key)."
+  echo "Move it to your local env file (gitignored) and try again."
+  exit 1
+fi
+exit 0
