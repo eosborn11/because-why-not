@@ -2,8 +2,14 @@
 // Run with: node --env-file=.env scripts/trello.mjs <command>
 //
 // Commands:
-//   whoami         Show which Trello account the key/token belong to.
-//   setup-board    Create the public "because-why-not" board with the workflow lists.
+//   whoami                                   Show which Trello account the key/token belong to.
+//   setup-board                              Create the public "because-why-not" board with the workflow lists.
+//   cards                                    List every open card, grouped by list.
+//   create-card "<List>" "<Name>" ["<Desc>"] Create a card.
+//   move-card <cardId> "<List>"              Move a card to another list.
+//   comment <cardId> "<Text>"                Comment on a card.
+//   archive-card <cardId>                    Archive a card.
+//   card-status <cardId>                     Show list and Figma links; exits 1 if not ready to build.
 
 const { TRELLO_API_KEY: key, TRELLO_TOKEN: token } = process.env;
 const BASE = 'https://api.trello.com/1';
