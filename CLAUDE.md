@@ -98,7 +98,7 @@
 
 - Dark theme only, with neon gradients (Afterglow, Glacier, Voltage, Heatwave, Midnight). Accessibility contrast is not a goal; the app should pop.
 - Fonts: Space Grotesk, Inter, Space Mono. 4pt spacing grid. Screens are designed at 390x844.
-- The Figma file link lives on the Trello cards, not in this repo. Design tokens live in `constants/` once built.
+- The Figma file link lives on the Trello cards, not in this repo. Design tokens live in `src/constants/` once built.
 
 # Stack
 
@@ -137,26 +137,26 @@ Card labels decide what a card needs before building: `UI` (Design Approved plus
 # Folder Structure
 
 ```text
-app/
-  _layout.tsx                # Expo Router root layout
-  index.tsx                  # root redirect
-  (screens)/
-    [screen-name]/
-      index.tsx              # default export (screen)
-screens/
-  [screen-name]/
-    [screen].functions.ts    # named exports
-    [screen].styles.ts       # styles
-components/
-  [ComponentName]/
-    index.tsx
-    [component].functions.ts
-    [component].styles.ts
-hooks/                       # custom React hooks
-utils/                       # shared reusable functions
-store/                       # Zustand stores
-lib/                         # Supabase client and config
-constants/                   # theme tokens (colors, gradients, fonts, spacing)
+src/
+  app/                       # Expo Router: routes only, one-line files
+    _layout.tsx              # root layout
+    index.tsx                # root redirect
+    [screen-name].tsx        # one line: export { default } from '@/screens/[screen-name]'
+  screens/
+    [screen-name]/           # everything for one screen lives here
+      index.tsx              # the screen (default export)
+      [screen].functions.ts  # named exports
+      [screen].styles.ts     # styles
+  components/
+    [ComponentName]/
+      index.tsx
+      [component].functions.ts
+      [component].styles.ts
+  hooks/                     # custom React hooks
+  utils/                     # shared reusable functions
+  store/                     # Zustand stores
+  lib/                       # Supabase client and config
+  constants/                 # theme tokens (colors, gradients, fonts, spacing)
 assets/                      # fonts and images
 scripts/                     # tooling for hooks and workflow (trello.mjs, lib/)
 supabase/migrations/         # SQL migrations (planned, added with the Supabase card)
@@ -164,17 +164,17 @@ supabase/migrations/         # SQL migrations (planned, added with the Supabase 
 .githooks/                   # git hooks (commit-msg, pre-commit, pre-push)
 ```
 
-Tests (once Erica approves a test runner) live beside the code as `*.test.ts(x)`.
+All app code lives under `src/`, and the `@/` import alias points at `src/`. Expo's docs say the `app` folder is exclusively for routes and treats every file in it as a route, so a screen's files live in `src/screens/[screen-name]/` and its route file in `src/app/` is a one-line re-export. Tests (once Erica approves a test runner) live beside the code as `*.test.ts(x)`.
 
-Erica approved placing screen functions and styles in `screens/` instead of beside routes in `app/`: Expo Router treats non-route files under `app/` as routes. The home route is a scaffolding placeholder, not an approved product design.
+Erica approved this layout (`src/` plus one folder per screen) before any screens were built. The home route is a scaffolding placeholder, not an approved product design.
 
 # Code Conventions
 
 - Screens and components: default exports.
 - Functions and utils: named exports.
 - Styles: always in their own `.styles.ts` file.
-- Custom hooks: always in `/hooks`.
-- Shared logic: always in `utils` to prevent repetition.
+- Custom hooks: always in `src/hooks`.
+- Shared logic: always in `src/utils` to prevent repetition.
 
 ## Commits and PRs
 
@@ -267,7 +267,7 @@ These are checklists. `/finish-card` runs them.
 
 Hooks run by the harness, so they cannot be skipped. Everything lives in `.claude/`.
 
-- `design-gate` (blocks edits): no code in `app/`, `screens/`, `components/`, `hooks/`, `store/`, `lib/`, `utils/` unless the active card (`.claude/current-card`) is in Design Approved or later and, for UI or unlabeled cards, has a Figma link (rule in `scripts/lib/card-ready.mjs`). Fails closed if Trello is unreachable.
+- `design-gate` (blocks edits): no edits under `src/` (app, screens, components, hooks, store, lib, utils, constants) unless the active card (`.claude/current-card`) is in Design Approved or later and, for UI or unlabeled cards, has a Figma link (rule in `scripts/lib/card-ready.mjs`). Fails closed if Trello is unreachable.
 - `secrets-guard` (blocks edits, reads, and shell commands): never touch `.env`; never write key-shaped text into files. Use `node --env-file=.env ...` to run scripts.
 - `quality-gate` (on finish): runs `npm run typecheck` when TypeScript or JavaScript changed.
 - Git hooks (`.githooks/`): `commit-msg` enforces the prefix rules; `pre-commit` blocks staged env files and key-shaped text; `pre-push` runs the typecheck and blocks high or critical `npm audit` findings.

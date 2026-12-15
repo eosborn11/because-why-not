@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { ROOT, readInput, block, relPath, loadEnv } from './lib.mjs';
 import { isReady } from '../../scripts/lib/card-ready.mjs';
 
-const GATED = ['app/', 'screens/', 'components/', 'hooks/', 'store/', 'lib/', 'utils/'];
+const GATED = ['src/'];
 
 const input = readInput();
 const file = relPath(input.tool_input?.file_path);

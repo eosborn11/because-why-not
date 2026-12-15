@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { styles } from '@/screens/home/home.styles';
+import { styles } from './home.styles';
 
 export default function HomeScreen() {
   return (
