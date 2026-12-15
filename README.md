@@ -1,4 +1,4 @@
-# Because, Why Not?
+# Because Why Not?
 
 An Expo and React Native bucket list app for places, attractions, events, and experiences.
 

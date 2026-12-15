@@ -1,6 +1,6 @@
 # Project
 
-- App name: Because, Why Not?
+- App name: Because Why Not?
 - Developer: Erica (sole developer)
 - Description: Bucket list app for places, attractions, events, and experiences.
 - Project path: `/Users/ericaosborn/Desktop/code/because-why-not`
@@ -31,7 +31,7 @@
 
 # About The App
 
-- Name: Because, Why Not?
+- Name: Because Why Not?
 - The name reflects the spirit of a bucket list -
   the answer to every bucket list item
 - Core categories:
@@ -98,6 +98,8 @@
 
 - Dark theme only, with neon gradients (Afterglow, Glacier, Voltage, Heatwave, Midnight). Accessibility contrast is not a goal; the app should pop.
 - Fonts: Space Grotesk, Inter, Space Mono. 4pt spacing grid. Screens are designed at 390x844.
+- Copy and voice: items are "missions" (Mission Name, Mission Type, Mission Accomplished, Abort Mission). Approved wording lives in Figma, and the Figma text is the source of truth. Tagline: "Excuse? Do it anyway!" Erica's personality should come through in the copy.
+- Parked idea, not designed yet: a "Mission Priority" field on items (On My Way, On My Radar, Eventually). It needs a schema change and Erica's approval before it is built.
 - The Figma file link lives on the Trello cards, not in this repo. Design tokens live in `src/constants/` once built.
 
 # Stack
