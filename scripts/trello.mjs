@@ -8,6 +8,7 @@
 //   create-card "<List>" "<Name>" ["<Desc>"] Create a card.
 //   move-card <cardId> "<List>"              Move a card to another list.
 //   comment <cardId> "<Text>"                Comment on a card.
+//   rename-card <cardId> "<New name>"         Rename a card.
 //   archive-card <cardId>                    Archive a card.
 //   card-status <cardId>                     Show list, labels and Figma links; exits 1 if not ready to build.
 //   create-labels                            Create the UI / Logic / Data labels.
@@ -112,6 +113,13 @@ async function comment([cardId, text]) {
   console.log(`Commented on card ${cardId}`);
 }
 
+// rename-card <cardId> "<New name>"
+async function renameCard([cardId, name]) {
+  if (!cardId || !name) throw new Error('Usage: rename-card <cardId> "<New name>"');
+  const card = await trello('PUT', `/cards/${cardId}`, { name });
+  console.log(`Renamed to "${card.name}"`);
+}
+
 // archive-card <cardId>
 async function archiveCard([cardId]) {
   if (!cardId) throw new Error('Usage: archive-card <cardId>');
@@ -175,6 +183,7 @@ const commands = {
   'create-card': createCard,
   'move-card': moveCard,
   comment,
+  'rename-card': renameCard,
   'archive-card': archiveCard,
   'card-status': cardStatus,
   'create-labels': createLabels,

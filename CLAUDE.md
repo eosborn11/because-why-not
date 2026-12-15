@@ -180,7 +180,7 @@ Erica approved this layout (`src/` plus one folder per screen) before any screen
 
 - Commit messages are one line: `Prefix: short imperative message`. No body. The one exception is the `Co-Authored-By` trailer on commits Claude makes.
 - Allowed prefixes (required, enforced by `.githooks/commit-msg`):
-  - `Feat:` new feature or screen work (message is the Trello card name without its `Design:` or `Build:` prefix, for example `Feat: Home`; design cards produce no code commits)
+  - `Feat:` new feature or screen work (message is the Build card's screen name without the ` · Build` suffix, for example `Feat: Home`; design cards produce no code commits)
   - `Fix:` bug fixes
   - `Style:` look and feel only (NativeWind classes, spacing, colors)
   - `Refactor:` reorganizing code without changing behavior
@@ -210,7 +210,7 @@ Erica approved this layout (`src/` plus one folder per screen) before any screen
 
 # Trello Workflow
 
-Each screen has two cards: `Design: <Screen>` and `Build: <Screen>`. Work with no screen (for example Supabase setup) has a single Build card labeled Logic or Data.
+Cards are named for the screen first: `01 Sign up · Design` (the number is the Figma frame number) and `Sign up · Build`. There is one Design card per Figma screen (every state, such as Home / Empty, is its own Design card) and one Build card per distinct screen, which lists the Design cards it needs. Work with no screen (for example Foundation and Supabase setup) has its own cards labeled UI, Logic, or Data.
 
 Design card:
 
@@ -218,7 +218,7 @@ Design card:
 2. Claude moves it to In Design when Figma work starts.
 3. Claude moves it to Awaiting Approval when the design is ready, with the Figma links in the description.
 4. Erica approves: she moves it to Design Approved (only Erica does this).
-5. Once Erica has also approved its Build card, Claude moves the Design card to Done.
+5. Once Erica has also approved the Build card that uses it, Claude moves the Design card to Done.
 
 Build card:
 
