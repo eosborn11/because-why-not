@@ -41,8 +41,8 @@
   - Claude (VS Code) → primary coding and architecture agent
   - ChatGPT → supplementary research and planning
   - Figma AI → design generation
-  - Trello MCP → project management
-  - GitHub MCP → version control
+  - Trello REST script (`scripts/trello.mjs`) → project management
+  - GitHub (`gh` CLI and SSH) → version control
   - Figma MCP → reading design specs for development
 - Never make Erica the middleman for information AI already has
 - Keep context within the same session when possible
@@ -71,9 +71,11 @@
 - Figma AI generates the initial designs
 - Erica reviews and approves all designs before any code is written
 - Claude reads Figma specs directly via Figma MCP before coding
-- Figma spec link must exist on the Trello card before
-  development can start
-- If no Figma spec is linked, do not start coding,
+- UI work (cards labeled UI, or with no label): a Figma spec link
+  must exist on the Trello card before development can start
+- Cards labeled Logic or Data (no screen) do not need a Figma link,
+  but still need Design Approved
+- If a UI card has no Figma spec linked, do not start coding,
   remind Erica to add it
 
 # Stack
@@ -86,10 +88,10 @@
 
 # MCPs Available
 
-- Figma: design files and specifications.
-- Trello: feature cards, approvals, and workflow (via REST API script, see Trello Configuration).
-- GitHub: repositories, commits, and collaboration.
-- Filesystem: project files and directories.
+- Figma: MCP connector for design files and specifications. It is signed in with Erica's work login, which is fine as a tool only; nothing company-specific goes in the app.
+- Trello: not an MCP. Feature cards, approvals, and workflow go through the REST API script (see Trello Configuration).
+- GitHub: not an MCP. The `gh` CLI and SSH, using Erica's personal account.
+- Planned, not set up yet (each needs Erica's approval first): a Supabase MCP (dev project only, read-only where possible) and a docs-lookup MCP for Expo, Supabase, and NativeWind.
 
 # Trello Configuration
 
@@ -106,6 +108,8 @@
   - Done: `6b2046898c9b40537f1a1b7a`
 
 Trello is accessed through Trello's REST API with `scripts/trello.mjs` (no Atlassian MCP). Credentials `TRELLO_API_KEY` and `TRELLO_TOKEN` live in the gitignored `.env`. Run with `node --env-file=.env scripts/trello.mjs <command>`. The board is public, so keep card text free of anything private.
+
+Card labels decide what a card needs before building: `UI` (Design Approved plus a Figma link), `Logic` and `Data` (Design Approved only; `Data` also needs an approved schema proposal before any schema change). A card with no label is treated as `UI`. Label cards when creating them; never change a label on a card that is past Awaiting Approval.
 
 # Folder Structure
 
@@ -143,9 +147,9 @@ Erica approved placing screen functions and styles in `screens/` instead of besi
 
 ## Commits and PRs
 
-- Commit messages are one line: `Prefix: short imperative message`. No body.
+- Commit messages are one line: `Prefix: short imperative message`. No body. The one exception is the `Co-Authored-By` trailer on commits Claude makes.
 - Allowed prefixes (required, enforced by `.githooks/commit-msg`):
-  - `Feat:` new feature or screen work (message is the Trello card name)
+  - `Feat:` new feature or screen work (message is the Trello card name without its `Design:` or `Build:` prefix, for example `Feat: Home`; design cards produce no code commits)
   - `Fix:` bug fixes
   - `Style:` look and feel only (NativeWind classes, spacing, colors)
   - `Refactor:` reorganizing code without changing behavior
@@ -160,7 +164,7 @@ Erica approved placing screen functions and styles in `screens/` instead of besi
 - Make decisions autonomously; always tell Erica what you chose and why.
 - Never ask Erica to manually do something an MCP or script can handle.
 - Always ask Erica before adding dependencies, changing database schema or architecture, or making changes affecting multiple screens.
-- Never write code for a screen until its Trello card is in Design Approved.
+- Never write app code (screens, components, logic, data) until its Trello card is in Design Approved.
 - When creating a new feature, always create the Trello card first.
 - Keep context within the same session; never make Erica the middleman for information already available.
 
@@ -178,7 +182,8 @@ Erica approved placing screen functions and styles in `screens/` instead of besi
 
 - Verify a Trello card exists for the feature.
 - Verify the card is in Design Approved.
-- Verify a Figma spec is linked on the card.
+- Verify a Figma spec is linked on the card (UI and unlabeled cards; Logic and Data cards are exempt).
+- These checks run automatically through the `design-gate` hook and `card-status`.
 
 # Post Hooks (After Coding)
 
@@ -190,7 +195,7 @@ Erica approved placing screen functions and styles in `screens/` instead of besi
 
 Hooks run by the harness, so they cannot be skipped. Everything lives in `.claude/`.
 
-- `design-gate` (blocks edits): no code in `app/`, `screens/`, `components/`, `hooks/`, `store/`, `lib/`, `utils/` unless the active card (`.claude/current-card`) is in Design Approved or later and has a Figma link. Fails closed if Trello is unreachable.
+- `design-gate` (blocks edits): no code in `app/`, `screens/`, `components/`, `hooks/`, `store/`, `lib/`, `utils/` unless the active card (`.claude/current-card`) is in Design Approved or later and, for UI or unlabeled cards, has a Figma link (rule in `scripts/lib/card-ready.mjs`). Fails closed if Trello is unreachable.
 - `secrets-guard` (blocks edits, reads, and shell commands): never touch `.env`; never write key-shaped text into files. Use `node --env-file=.env ...` to run scripts.
 - `quality-gate` (on finish): runs `npm run typecheck` when TypeScript or JavaScript changed.
 - Git hooks (`.githooks/`): `commit-msg` enforces the prefix rules; `pre-commit` blocks staged env files and key-shaped text; `pre-push` runs the typecheck and blocks high or critical `npm audit` findings.
