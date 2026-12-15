@@ -22,7 +22,6 @@ const BASE = 'https://api.trello.com/1';
 const BOARD_NAME = 'because-why-not';
 const LISTS = [
   'Backlog',
-  'In Design',
   'Awaiting Approval',
   'Design Approved',
   'In Development',

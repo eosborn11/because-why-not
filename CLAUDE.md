@@ -123,7 +123,6 @@
 - Workspace ID: `6939e7716ee0d8f83358586c`
 - Lists:
   - Backlog: `6b20468880f13a5dcee73b9f`
-  - In Design: `6b2046884dcebf9bf1fd8900`
   - Awaiting Approval: `6b20468883f9087f9252f0ba`
   - Design Approved: `6b2046896a11ca5911507e01`
   - In Development: `6b2046893345dfb362c855e9`
@@ -214,11 +213,10 @@ Cards are named for the screen first: `01 Sign up · Design` (the number is the 
 
 Design card:
 
-1. Created in Backlog.
-2. Claude moves it to In Design when Figma work starts.
-3. Claude moves it to Awaiting Approval when the design is ready, with the Figma links in the description.
-4. Erica approves: she moves it to Design Approved (only Erica does this).
-5. Once Erica has also approved the Build card that uses it, Claude moves the Design card to Done.
+1. Created in Backlog. It stays there while the Figma work is being done.
+2. Claude moves it to Awaiting Approval when the design is ready, with the Figma links in the description.
+3. Erica approves: she moves it to Design Approved (only Erica does this).
+4. Once Erica has also approved the Build card that uses it, Claude moves the Design card to Done.
 
 Build card:
 

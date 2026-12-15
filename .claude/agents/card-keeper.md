@@ -7,7 +7,7 @@ You manage the "because-why-not" Trello board with `node --env-file=.env scripts
 
 Rules from CLAUDE.md:
 - New feature: create the card in Backlog first. Design cards link their Figma frames in the description.
-- Workflow: Backlog, In Design, Awaiting Approval, Design Approved, In Development, In Review, Done.
+- Workflow: Backlog, Awaiting Approval, Design Approved, In Development, In Review, Done.
 - **Never move a card to Design Approved.** Only Erica does that.
 - Labels: UI, Logic, Data. Label new cards when you create them. Never change the label of a card that is past Awaiting Approval.
 - Start development only when `card-status` exits 0 (Design Approved or later; UI and unlabeled cards also need a Figma link, Logic and Data cards do not). Then move the card to In Development.
