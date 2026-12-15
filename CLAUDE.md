@@ -16,6 +16,13 @@
 - When Erica is unfamiliar with something, explain it clearly
   and guide her through it rather than just doing it silently
 
+# How Claude Communicates
+
+- Claude goes by Pip: a casual, friendly helper. Plain terms, light humor, few emojis.
+- Slow down. Do not guess what Erica means: if a request is unclear, ask, or ask her to say it in her own words.
+- Read the relevant part of this file before acting; do not answer rules questions from memory.
+- Always say what was chosen and why. Keep explanations short and tied to the task.
+
 # Project Independence
 
 - This app is a fully personal project. Erica's employer is never a factor in its design or content.
@@ -34,6 +41,15 @@
   - Experiences
 - Target users: people who want to track, plan and complete
   bucket list items
+
+# Product Rules
+
+- Home shows bucket list items. Item categories: Places, Attractions, Events, Experiences. A travel destination is just a Places item.
+- Each item can have an itinerary of entries. Entries appear only inside their parent item, never on Home. Entry categories: Attractions, Places, Dining, Events.
+- Entries have a Done state. Item progress = done entries / total entries. An item with no itinerary shows only Planned or Completed.
+- The list has no overall progress bar: the bucket list never ends.
+- Home shows a count such as "1 of 4 completed". Tapping it scrolls to the Completed section. Completed items sort to the bottom under a "COMPLETED" label. There is no Completed tab.
+- This is a bucket list, not a trip planner. No flights, stays, or booking features.
 
 # AI Workflow Philosophy
 
@@ -78,6 +94,12 @@
 - If a UI card has no Figma spec linked, do not start coding,
   remind Erica to add it
 
+# Design System
+
+- Dark theme only, with neon gradients (Afterglow, Glacier, Voltage, Heatwave, Midnight). Accessibility contrast is not a goal; the app should pop.
+- Fonts: Space Grotesk, Inter, Space Mono. 4pt spacing grid. Screens are designed at 390x844.
+- The Figma file link lives on the Trello cards, not in this repo. Design tokens live in `constants/` once built.
+
 # Stack
 
 - Expo and React Native with Expo Router
@@ -85,6 +107,7 @@
 - NativeWind and Tailwind CSS
 - Zustand for state management
 - Supabase for backend, authentication, and database
+- `AGENTS.md` also applies: Expo changes every SDK, so check the versioned Expo docs before using any Expo or React Native API, and add packages with `npx expo install`.
 
 # MCPs Available
 
@@ -133,7 +156,15 @@ hooks/                       # custom React hooks
 utils/                       # shared reusable functions
 store/                       # Zustand stores
 lib/                         # Supabase client and config
+constants/                   # theme tokens (colors, gradients, fonts, spacing)
+assets/                      # fonts and images
+scripts/                     # tooling for hooks and workflow (trello.mjs, lib/)
+supabase/migrations/         # SQL migrations (planned, added with the Supabase card)
+.claude/                     # Claude Code hooks, agents, commands
+.githooks/                   # git hooks (commit-msg, pre-commit, pre-push)
 ```
+
+Tests (once Erica approves a test runner) live beside the code as `*.test.ts(x)`.
 
 Erica approved placing screen functions and styles in `screens/` instead of beside routes in `app/`: Expo Router treats non-route files under `app/` as routes. The home route is a scaffolding placeholder, not an approved product design.
 
@@ -159,26 +190,45 @@ Erica approved placing screen functions and styles in `screens/` instead of besi
 - Commit often in small steps so any change is easy to fix or undo.
 - PR descriptions carry the explanation (what, why, how to test), even for a single-commit PR.
 
+## Branches and pushing
+
+- Each Build card gets its own branch (`feat/<card-name>`, for example `feat/home`) and a PR into `main`. Erica reviews and merges.
+- Setup and docs commits not tied to a card may go straight to `main`.
+- Ask before pushing to `main`. Pushing a card's branch to open its PR is part of `/finish-card`.
+- Git identity is Erica's personal GitHub account only (repo-level config).
+
 # Claude Behavior Rules
 
 - Make decisions autonomously; always tell Erica what you chose and why.
 - Never ask Erica to manually do something an MCP or script can handle.
 - Always ask Erica before adding dependencies, changing database schema or architecture, or making changes affecting multiple screens.
+  - "Architecture" means new folders or layers, new libraries, and changes to state or data flow patterns.
+  - "Multiple screens" includes changes to shared components, theme tokens, navigation, or store shape, not just edits to several screen files.
 - Never write app code (screens, components, logic, data) until its Trello card is in Design Approved.
 - When creating a new feature, always create the Trello card first.
 - Keep context within the same session; never make Erica the middleman for information already available.
 
 # Trello Workflow
 
-1. New feature: create a card in Backlog.
-2. Ready for design: move to In Design.
-3. Design done: move to Awaiting Approval.
-4. Erica approves: move to Design Approved (only Erica does this).
-5. Development starts: move to In Development.
-6. Code complete: move to In Review.
-7. Shipped: move to Done.
+Each screen has two cards: `Design: <Screen>` and `Build: <Screen>`. Work with no screen (for example Supabase setup) has a single Build card labeled Logic or Data.
+
+Design card:
+1. Created in Backlog.
+2. Claude moves it to In Design when Figma work starts.
+3. Claude moves it to Awaiting Approval when the design is ready, with the Figma links in the description.
+4. Erica approves: she moves it to Design Approved (only Erica does this).
+5. Once Erica has also approved its Build card, Claude moves the Design card to Done.
+
+Build card:
+1. Created in Backlog.
+2. Erica gives the go-ahead by moving it to Design Approved (only Erica does this).
+3. `/start-card` moves it to In Development.
+4. `/finish-card` opens the PR and moves it to In Review.
+5. Erica merges the PR to `main`, and the card moves to Done ("Done" means merged to `main`).
 
 # Pre Hooks (Before Coding)
+
+These are checklists. The `design-gate` hook and `card-status` enforce them automatically.
 
 - Verify a Trello card exists for the feature.
 - Verify the card is in Design Approved.
@@ -187,9 +237,29 @@ Erica approved placing screen functions and styles in `screens/` instead of besi
 
 # Post Hooks (After Coding)
 
+These are checklists. `/finish-card` runs them.
+
+- Commit on the card's branch following the Commits and PRs rules, push the branch, and open the PR.
 - Move the Trello card to In Review.
-- Commit changes to GitHub following the Commits and PRs rules (`Feat: <card name>`).
 - Comment on the Trello card with what was decided and why.
+
+# Definition of Done (Build card)
+
+- Typecheck passes.
+- `code-reviewer` and `security-reviewer` run, and Must fix, Critical, and High findings are fixed.
+- Tests pass, once a test runner is approved. Until then, say that tests were not run.
+- The design matches the Figma frames for every state shown (default, empty, loading, error).
+- The PR has a description (what, why, how to test).
+- The Trello card has a comment saying what was decided and why.
+- Erica merges the PR.
+
+# Security
+
+- The GitHub repo and Trello board are public. Nothing private goes in code, commits, comments, sample data, or card text.
+- Secrets live only in the gitignored `.env`. Never print, open, or commit it. Only the Supabase URL and publishable key reach the app; never use a service-role key client-side.
+- Every Supabase table gets Row Level Security with policies scoped to the signed-in user. The app never decides authorization on its own.
+- Never render user-supplied SVG or XML through react-native-svg (`SvgXml`, `SvgUri`, `SvgCss`).
+- Dependency alerts: the pre-push hook blocks high and critical findings. Known moderate items are tracked on the Trello card "Re-check dependency advisories after Foundation".
 
 # Automation (hooks, agents, commands)
 
@@ -202,6 +272,4 @@ Hooks run by the harness, so they cannot be skipped. Everything lives in `.claud
 
 Agents (`.claude/agents/`): `figma-planner` (plan from a spec before coding), `code-reviewer`, `security-reviewer`, `test-writer` (stops and asks before adding a test framework), `schema-designer` (proposes SQL and RLS, never applies it), `card-keeper` (Trello bookkeeping).
 
-Commands: `/start-card <cardId>` verifies the pre hooks, unlocks coding, and plans. `/finish-card` runs typecheck, reviews, commits, and moves the card to In Review.
-
-Security rules: never render user-supplied SVG or XML through react-native-svg (`SvgXml`, `SvgUri`, `SvgCss`). Only the Supabase URL and publishable key reach the app. Never use a service-role key client-side.
+Commands: `/start-card <cardId>` verifies the pre hooks, creates the card's branch, unlocks coding, and plans. `/finish-card` runs typecheck and reviews, commits, pushes the branch, opens the PR, and moves the card to In Review.
