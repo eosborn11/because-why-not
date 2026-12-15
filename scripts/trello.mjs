@@ -9,6 +9,7 @@
 //   move-card <cardId> "<List>"              Move a card to another list.
 //   comment <cardId> "<Text>"                Comment on a card.
 //   rename-card <cardId> "<New name>"         Rename a card.
+//   describe-card <cardId> "<Description>"   Replace a card's description.
 //   attach-url <cardId> <url> ["<name>"]     Attach a link (for example a Figma frame) to a card.
 //   archive-card <cardId>                    Archive a card.
 //   card-status <cardId>                     Show list, labels and Figma links; exits 1 if not ready to build.
@@ -120,6 +121,13 @@ async function renameCard([cardId, name]) {
   console.log(`Renamed to "${card.name}"`);
 }
 
+// describe-card <cardId> "<Description>"
+async function describeCard([cardId, desc]) {
+  if (!cardId || desc === undefined) throw new Error('Usage: describe-card <cardId> "<Description>"');
+  const card = await trello('PUT', `/cards/${cardId}`, { desc });
+  console.log(`Updated description of "${card.name}"`);
+}
+
 // attach-url <cardId> <url> ["<name>"]
 async function attachUrl([cardId, url, name]) {
   if (!cardId || !url) throw new Error('Usage: attach-url <cardId> <url> ["<name>"]');
@@ -191,6 +199,7 @@ const commands = {
   'move-card': moveCard,
   comment,
   'rename-card': renameCard,
+  'describe-card': describeCard,
   'attach-url': attachUrl,
   'archive-card': archiveCard,
   'card-status': cardStatus,

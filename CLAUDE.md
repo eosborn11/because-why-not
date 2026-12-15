@@ -133,7 +133,7 @@
 
 Trello is accessed through Trello's REST API with `scripts/trello.mjs` (no Atlassian MCP). Credentials `TRELLO_API_KEY` and `TRELLO_TOKEN` live in the gitignored `.env`. Run with `node --env-file=.env scripts/trello.mjs <command>`. The board is public, so keep card text free of anything private.
 
-Card labels decide what a card needs before building: `UI` (Design Approved plus a Figma link), `Logic` and `Data` (Design Approved only; `Data` also needs an approved schema proposal before any schema change). A card with no label is treated as `UI`. Build cards carry their screens' Figma frames as attachments (`attach-url`) so the gate can verify them. Label cards when creating them; never change a label on a card that is past Awaiting Approval.
+Card labels decide what a card needs before building: `UI` (Design Approved plus a Figma link), `Logic` and `Data` (Design Approved only; `Data` also needs an approved schema proposal before any schema change). A card with no label is treated as `UI`. Screen cards carry their Figma frames as attachments (`attach-url`) so the gate can verify them. Label cards when creating them; never change a label on a card that is past Awaiting Approval.
 
 # Folder Structure
 
@@ -181,7 +181,7 @@ Erica approved this layout (`src/` plus one folder per screen) before any screen
 
 - Commit messages are one line: `Prefix: short imperative message`. No body. The one exception is the `Co-Authored-By` trailer on commits Claude makes.
 - Allowed prefixes (required, enforced by `.githooks/commit-msg`):
-  - `Feat:` new feature or screen work (message is the Build card's screen name without the ` · Build` suffix, for example `Feat: Home`; design cards produce no code commits)
+  - `Feat:` new feature or screen work (message is the card name, for example `Feat: Home`)
   - `Fix:` bug fixes
   - `Style:` look and feel only (NativeWind classes, spacing, colors)
   - `Refactor:` reorganizing code without changing behavior
@@ -193,7 +193,7 @@ Erica approved this layout (`src/` plus one folder per screen) before any screen
 
 ## Branches and pushing
 
-- Each Build card gets its own branch (`feat/<card-name>`, for example `feat/home`) and a PR into `main`. Erica reviews and merges.
+- Each card gets its own branch (`feat/<card-name>`, for example `feat/home`) and a PR into `main`. Erica reviews and merges.
 - Setup and docs commits not tied to a card may go straight to `main`.
 - Ask before pushing to `main`. Pushing a card's branch to open its PR is part of `/finish-card`.
 - Git identity is Erica's personal GitHub account only (repo-level config).
@@ -211,22 +211,16 @@ Erica approved this layout (`src/` plus one folder per screen) before any screen
 
 # Trello Workflow
 
-Cards are named for the screen first: `01 Sign up · Design` (the number is the Figma frame number) and `Sign up · Build`. There is one Design card per Figma screen (every state, such as Home / Empty, is its own Design card) and one Build card per distinct screen, which lists the Design cards it needs. Work with no screen (for example Foundation and Supabase setup) has its own cards labeled UI, Logic, or Data.
+One card per distinct screen carries it from design to done. Cards are named for the screen (for example `Home`, `Add item`), and the description lists every Figma frame and state it covers (Home covers four frames). Work with no screen (Foundation, Supabase setup) has its own card labeled UI, Logic, or Data.
 
-Design card:
+1. Created in Backlog. A card stays there while its Figma work is being done.
+2. Claude moves it to Awaiting Approval when the design is ready, with the Figma frames in the description and as attachments.
+3. Erica approves: she moves it to Design Approved (only Erica does this). That one move approves the design and gives the go-ahead to build.
+4. `/start-card` moves it to In Development.
+5. `/finish-card` opens the PR and moves it to In Review.
+6. Erica merges the PR to `main`, and the card moves to Done ("Done" means merged to `main`).
 
-1. Created in Backlog. It stays there while the Figma work is being done.
-2. Claude moves it to Awaiting Approval when the design is ready, with the Figma links in the description.
-3. Erica approves: she moves it to Design Approved (only Erica does this).
-4. Once Erica has also approved the Build card that uses it, Claude moves the Design card to Done.
-
-Build card:
-
-1. Created in Backlog.
-2. Erica gives the go-ahead by moving it to Design Approved (only Erica does this).
-3. `/start-card` moves it to In Development.
-4. `/finish-card` opens the PR and moves it to In Review.
-5. Erica merges the PR to `main`, and the card moves to Done ("Done" means merged to `main`).
+If a design changes after approval, Claude moves the card back to Awaiting Approval so Erica re-approves.
 
 # Pre Hooks (Before Coding)
 
@@ -245,7 +239,7 @@ These are checklists. `/finish-card` runs them.
 - Move the Trello card to In Review.
 - Comment on the Trello card with what was decided and why.
 
-# Definition of Done (Build card)
+# Definition of Done (card)
 
 - Typecheck passes.
 - `code-reviewer` and `security-reviewer` run, and Must fix, Critical, and High findings are fixed.
