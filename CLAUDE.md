@@ -133,7 +133,7 @@
 
 Trello is accessed through Trello's REST API with `scripts/trello.mjs` (no Atlassian MCP). Credentials `TRELLO_API_KEY` and `TRELLO_TOKEN` live in the gitignored `.env`. Run with `node --env-file=.env scripts/trello.mjs <command>`. The board is public, so keep card text free of anything private.
 
-Card labels decide what a card needs before building: `UI` (Design Approved plus a Figma link), `Logic` and `Data` (Design Approved only; `Data` also needs an approved schema proposal before any schema change). A card with no label is treated as `UI`. Label cards when creating them; never change a label on a card that is past Awaiting Approval.
+Card labels decide what a card needs before building: `UI` (Design Approved plus a Figma link), `Logic` and `Data` (Design Approved only; `Data` also needs an approved schema proposal before any schema change). A card with no label is treated as `UI`. Build cards carry their screens' Figma frames as attachments (`attach-url`) so the gate can verify them. Label cards when creating them; never change a label on a card that is past Awaiting Approval.
 
 # Folder Structure
 
