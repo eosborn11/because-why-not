@@ -185,3 +185,18 @@ Erica approved placing screen functions and styles in `screens/` instead of besi
 - Move the Trello card to In Review.
 - Commit changes to GitHub following the Commits and PRs rules (`Feat: <card name>`).
 - Comment on the Trello card with what was decided and why.
+
+# Automation (hooks, agents, commands)
+
+Hooks run by the harness, so they cannot be skipped. Everything lives in `.claude/`.
+
+- `design-gate` (blocks edits): no code in `app/`, `screens/`, `components/`, `hooks/`, `store/`, `lib/`, `utils/` unless the active card (`.claude/current-card`) is in Design Approved or later and has a Figma link. Fails closed if Trello is unreachable.
+- `secrets-guard` (blocks edits, reads, and shell commands): never touch `.env`; never write key-shaped text into files. Use `node --env-file=.env ...` to run scripts.
+- `quality-gate` (on finish): runs `npm run typecheck` when TypeScript or JavaScript changed.
+- `.githooks/commit-msg`: commit prefix rules. `.githooks/pre-push`: blocks pushes with high or critical `npm audit` findings.
+
+Agents (`.claude/agents/`): `figma-planner` (plan from a spec before coding), `code-reviewer`, `security-reviewer`, `test-writer` (stops and asks before adding a test framework), `schema-designer` (proposes SQL and RLS, never applies it), `card-keeper` (Trello bookkeeping).
+
+Commands: `/start-card <cardId>` verifies the pre hooks, unlocks coding, and plans. `/finish-card` runs typecheck, reviews, commits, and moves the card to In Review.
+
+Security rules: never render user-supplied SVG or XML through react-native-svg (`SvgXml`, `SvgUri`, `SvgCss`). Only the Supabase URL and publishable key reach the app. Never use a service-role key client-side.
