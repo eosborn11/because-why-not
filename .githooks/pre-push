@@ -1,0 +1,16 @@
+#!/bin/sh
+# Blocks a push if a HIGH or CRITICAL vulnerability is in the dependencies.
+# If the audit service can't be reached (offline), it warns instead of blocking.
+out=$(npm audit --audit-level=high 2>&1)
+rc=$?
+if [ $rc -ne 0 ]; then
+  if echo "$out" | grep -qiE "ENOTFOUND|ECONNREFUSED|ETIMEDOUT|audit endpoint|network"; then
+    echo "pre-push: could not reach the audit service, skipping vulnerability check."
+    exit 0
+  fi
+  echo "$out" | tail -25
+  echo ""
+  echo "pre-push: high/critical vulnerability found. Fix or discuss before pushing."
+  exit 1
+fi
+exit 0
