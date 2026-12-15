@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // PreToolUse (Edit|Write|MultiEdit): no app code until the Trello card is approved
-// and has a Figma spec. Enforces the "Pre Hooks" in CLAUDE.md.
+// (and, for UI cards, has a Figma spec; see scripts/lib/card-ready.mjs). Enforces the "Pre Hooks" in CLAUDE.md.
 // The active card is stored in .claude/current-card by the /start-card command.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, readInput, block, relPath, loadEnv } from './lib.mjs';
+import { isReady } from '../../scripts/lib/card-ready.mjs';
 
 const GATED = ['app/', 'screens/', 'components/', 'hooks/', 'store/', 'lib/', 'utils/'];
-const OK_LISTS = ['Design Approved', 'In Development', 'In Review'];
 
 const input = readInput();
 const file = relPath(input.tool_input?.file_path);
@@ -28,7 +28,7 @@ if (!key || !token) block('Blocked: Trello credentials missing from .env, so the
 let card;
 try {
   const url = new URL(`https://api.trello.com/1/cards/${cardId}`);
-  url.searchParams.set('fields', 'name,desc');
+  url.searchParams.set('fields', 'name,desc,labels');
   url.searchParams.set('list', 'true');
   url.searchParams.set('attachments', 'true');
   url.searchParams.set('key', key);
@@ -40,13 +40,6 @@ try {
   block(`Blocked: could not verify card ${cardId} (${err.message}). The gate fails closed on purpose.`);
 }
 
-const listName = card.list?.name;
-if (!OK_LISTS.includes(listName)) {
-  block(`Blocked: card "${card.name}" is in "${listName}". It must be in Design Approved before code is written. Only Erica moves cards there.`);
-}
-const hasFigma =
-  /figma\.com/.test(card.desc || '') || (card.attachments || []).some((a) => /figma\.com/.test(a.url || ''));
-if (!hasFigma) {
-  block(`Blocked: card "${card.name}" has no Figma spec link. Ask Erica to add one.`);
-}
+const { ready, reason } = isReady(card);
+if (!ready) block(`Blocked: ${reason}`);
 process.exit(0);

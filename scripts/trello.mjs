@@ -9,7 +9,11 @@
 //   move-card <cardId> "<List>"              Move a card to another list.
 //   comment <cardId> "<Text>"                Comment on a card.
 //   archive-card <cardId>                    Archive a card.
-//   card-status <cardId>                     Show list and Figma links; exits 1 if not ready to build.
+//   card-status <cardId>                     Show list, labels and Figma links; exits 1 if not ready to build.
+//   create-labels                            Create the UI / Logic / Data labels.
+//   label-card <cardId> <UI|Logic|Data>      Label a card.
+
+import { isReady, figmaLinks, LABELS } from './lib/card-ready.mjs';
 
 const { TRELLO_API_KEY: key, TRELLO_TOKEN: token } = process.env;
 const BASE = 'https://api.trello.com/1';
@@ -115,15 +119,45 @@ async function archiveCard([cardId]) {
   console.log(`Archived "${card.name}"`);
 }
 
-// card-status <cardId>  (name, list, Figma links; exits 1 if not ready to build)
+// card-status <cardId>  (name, list, labels, Figma links; exits 1 if not ready to build)
 async function cardStatus([cardId]) {
   if (!cardId) throw new Error('Usage: card-status <cardId>');
-  const card = await trello('GET', `/cards/${cardId}`, { fields: 'name,desc,shortUrl', list: 'true', attachments: 'true' });
-  const text = `${card.desc || ''} ${(card.attachments || []).map((a) => a.url).join(' ')}`;
-  const figma = text.match(/https:\/\/www\.figma\.com\/[^\s)]+/g) || [];
-  console.log(JSON.stringify({ name: card.name, list: card.list?.name, url: card.shortUrl, figma }, null, 2));
-  const ready = ['Design Approved', 'In Development', 'In Review'].includes(card.list?.name) && figma.length > 0;
+  const card = await trello('GET', `/cards/${cardId}`, { fields: 'name,desc,shortUrl,labels', list: 'true', attachments: 'true' });
+  const { ready, reason } = isReady(card);
+  console.log(JSON.stringify({
+    name: card.name,
+    list: card.list?.name,
+    labels: (card.labels || []).map((l) => l.name),
+    url: card.shortUrl,
+    figma: figmaLinks(card),
+    ready,
+    reason,
+  }, null, 2));
   process.exit(ready ? 0 : 1);
+}
+
+// create-labels  (creates the UI / Logic / Data labels if missing)
+async function createLabels() {
+  const existing = await trello('GET', `/boards/${BOARD_ID}/labels`, { fields: 'name', limit: 1000 });
+  const colors = { UI: 'purple', Logic: 'blue', Data: 'green' };
+  for (const name of LABELS) {
+    if (existing.some((l) => l.name === name)) {
+      console.log(`Label "${name}" already exists`);
+      continue;
+    }
+    await trello('POST', '/labels', { name, color: colors[name], idBoard: BOARD_ID });
+    console.log(`Created label "${name}"`);
+  }
+}
+
+// label-card <cardId> <UI|Logic|Data>
+async function labelCard([cardId, labelName]) {
+  if (!cardId || !LABELS.includes(labelName)) throw new Error(`Usage: label-card <cardId> <${LABELS.join('|')}>`);
+  const labels = await trello('GET', `/boards/${BOARD_ID}/labels`, { fields: 'name', limit: 1000 });
+  const label = labels.find((l) => l.name === labelName);
+  if (!label) throw new Error(`Label "${labelName}" not found. Run create-labels first.`);
+  await trello('POST', `/cards/${cardId}/idLabels`, { value: label.id });
+  console.log(`Labeled ${cardId} as ${labelName}`);
 }
 
 // cards  (lists every open card grouped by list)
@@ -143,6 +177,8 @@ const commands = {
   comment,
   'archive-card': archiveCard,
   'card-status': cardStatus,
+  'create-labels': createLabels,
+  'label-card': labelCard,
   cards,
 };
 const run = commands[process.argv[2]];
