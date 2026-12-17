@@ -43,4 +43,6 @@ yarn-error.*
 
 # Claude Code local state
 .claude/current-card
+.claude/current-card-scope
+.claude/review-passed
 .claude/settings.local.json
