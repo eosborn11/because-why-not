@@ -39,3 +39,61 @@ export function isReady(card) {
   }
   return { ready: true, reason: 'ok' };
 }
+
+// ---- Dependencies and ordering (checked once, when a card is picked up) ----
+//
+// A card lists what it needs first on one line of its description:
+//   Depends on: Foundation; Sign in      (names, separated by semicolons)
+//   Depends on: none
+// "Done" means merged to main. The design gate does not re-check this on every edit.
+
+export function dependsOn(card) {
+  const m = (card.desc || '').match(/^\s*Depends on:\s*(.+)$/im);
+  if (!m) return null; // missing line: treated as "unknown", which blocks (see blockedBy)
+  const text = m[1].replace(/https?:\/\/\S+/g, '').trim(); // a link on the same line is not a card name
+  if (/^none\.?$/i.test(text)) return [];
+  return text.split(';').map((s) => s.trim()).filter(Boolean);
+}
+
+// allCards: every open card with `list` expanded (list.name) so we can see who is Done.
+export function blockedBy(card, allCards) {
+  const deps = dependsOn(card);
+  if (deps === null) return ['no "Depends on:" line in the description (write "Depends on: none" if nothing is needed)'];
+  const problems = [];
+  for (const name of deps) {
+    const dep = allCards.find((c) => c.name.toLowerCase() === name.toLowerCase());
+    if (!dep) problems.push(`needs "${name}", which is not on the board`);
+    else if (dep.list?.name !== 'Done') problems.push(`needs "${dep.name}", which is in ${dep.list?.name}`);
+  }
+  return problems;
+}
+
+// UI cards come first, then Logic and Data. Within a phase, Trello list order decides.
+export function phase(card) {
+  return needsFigma(card) ? 0 : 1;
+}
+
+// Picks the next card an agent may build: in Design Approved, ready, unblocked.
+// One card at a time: if something is already In Development, nothing new is picked.
+export function pickNext(allCards) {
+  const inDev = allCards.filter((c) => c.list?.name === 'In Development');
+  if (inDev.length) {
+    return {
+      next: null,
+      inDevelopment: { id: inDev[0].id, name: inDev[0].name },
+      reason: `"${inDev[0].name}" is already In Development. Resume or finish it first.`,
+    };
+  }
+  const candidates = allCards
+    .filter((c) => c.list?.name === 'Design Approved')
+    .sort((a, b) => phase(a) - phase(b) || a.pos - b.pos);
+  if (!candidates.length) return { next: null, reason: 'No cards in Design Approved.' };
+  const skipped = [];
+  for (const card of candidates) {
+    const ready = isReady(card);
+    const blocked = blockedBy(card, allCards);
+    if (ready.ready && !blocked.length) return { next: card, skipped };
+    skipped.push({ name: card.name, why: ready.ready ? blocked : [ready.reason] });
+  }
+  return { next: null, reason: 'Every Design Approved card is blocked.', skipped };
+}
