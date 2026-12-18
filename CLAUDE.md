@@ -272,7 +272,7 @@ Hooks run by the harness, so they cannot be skipped. Everything lives in `.claud
 - `quality-gate` (on finish): runs `npm run typecheck` when TypeScript or JavaScript changed.
 - Each hook has one job. Secrets are the one deliberate overlap (`secrets-guard`, the git `pre-commit` hook, and `security-reviewer`). Hook behavior is tested by `node scripts/test-hooks.mjs`.
 - Git hooks (`.githooks/`): `commit-msg` enforces the prefix rules; `pre-commit` blocks staged env files and key-shaped text; `pre-push` runs the typecheck and blocks high or critical `npm audit` findings.
-- GitHub (`.github/workflows/checks.yml` and the `main` ruleset): CI runs `typecheck`, `audit` and `hook-tests` on every PR, and the ruleset blocks merging until all three pass. This is the enforcement that cannot be skipped from the terminal; the local hooks above only catch mistakes.
+- GitHub (`.github/workflows/checks.yml` and the `main` ruleset): CI runs `typecheck`, `audit` and `hook-tests` on every PR, and GitHub's CodeQL code scanning scans the TypeScript and the workflow files. The ruleset blocks merging until all three checks pass and CodeQL finds no new high-severity problems. GitHub secret scanning and push protection are also on, and they run silently. This is the enforcement that cannot be skipped from the terminal; the local hooks above only catch mistakes.
 
 Agents (`.claude/agents/`): `figma-planner` (plan from a spec before coding), `code-reviewer`, `security-reviewer`, `test-writer` (stops and asks before adding a test framework), `schema-designer` (proposes SQL and RLS, never applies it), `card-keeper` (Trello bookkeeping).
 
