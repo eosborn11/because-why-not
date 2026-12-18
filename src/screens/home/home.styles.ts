@@ -25,4 +25,10 @@ export const styles = StyleSheet.create({
     fontFamily: fontFamily.mono,
     fontSize: 14,
   },
+  devLink: {
+    marginTop: 24,
+    color: colors.cyan,
+    fontFamily: fontFamily.mono,
+    fontSize: 14,
+  },
 });
