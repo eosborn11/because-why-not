@@ -4,6 +4,7 @@ import { colors, spacing, typography } from '@/constants';
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.night },
+  keyboard: { flex: 1 },
   body: { flex: 1 },
   bodyContent: { paddingHorizontal: spacing[6], paddingTop: spacing[2], gap: spacing[5] },
   heading: { gap: spacing[1] },
