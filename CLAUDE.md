@@ -113,7 +113,7 @@
 
 # MCPs Available
 
-- Figma: MCP connector for design files and specifications. It is signed in with Erica's work login, which is fine as a tool only; nothing company-specific goes in the app.
+- Figma: MCP connector for design files and specifications. A tool only; nothing account-specific goes in the app, the repo, or the board.
 - Trello: not an MCP. Feature cards, approvals, and workflow go through the REST API script (see Trello Configuration).
 - GitHub: not an MCP. The `gh` CLI and SSH, using Erica's personal account.
 - Planned, not set up yet (each needs Erica's approval first): a Supabase MCP (dev project only, read-only where possible) and a docs-lookup MCP for Expo, Supabase, and NativeWind.
@@ -194,8 +194,8 @@ Erica approved this layout (`src/` plus one folder per screen) before any screen
 ## Branches and pushing
 
 - Each card gets its own branch and a PR into `main`. Erica reviews and merges. The branch is `feat/` plus the card name in lowercase, punctuation removed, spaces turned into hyphens (for example `feat/home-hero-header-and-list`). Every card branches from an up-to-date `main`, never from another card's branch.
-- Setup and docs commits not tied to a card may go straight to `main`.
-- Ask before pushing to `main`. Pushing a card's branch to open its PR is part of `/finish-card`.
+- Setup and docs commits not tied to a card also go on a branch and through a PR. The `main` ruleset on GitHub blocks direct pushes, requires a PR, and requires the CI checks (typecheck, audit, hook-tests) to pass. Nobody force-pushes or deletes `main`.
+- Never push to `main`. Pushing a card's branch to open its PR is part of `/finish-card`.
 - Git identity is Erica's personal GitHub account only (repo-level config).
 
 # Claude Behavior Rules
@@ -272,6 +272,7 @@ Hooks run by the harness, so they cannot be skipped. Everything lives in `.claud
 - `quality-gate` (on finish): runs `npm run typecheck` when TypeScript or JavaScript changed.
 - Each hook has one job. Secrets are the one deliberate overlap (`secrets-guard`, the git `pre-commit` hook, and `security-reviewer`). Hook behavior is tested by `node scripts/test-hooks.mjs`.
 - Git hooks (`.githooks/`): `commit-msg` enforces the prefix rules; `pre-commit` blocks staged env files and key-shaped text; `pre-push` runs the typecheck and blocks high or critical `npm audit` findings.
+- GitHub (`.github/workflows/checks.yml` and the `main` ruleset): CI runs `typecheck`, `audit` and `hook-tests` on every PR, and the ruleset blocks merging until all three pass. This is the enforcement that cannot be skipped from the terminal; the local hooks above only catch mistakes.
 
 Agents (`.claude/agents/`): `figma-planner` (plan from a spec before coding), `code-reviewer`, `security-reviewer`, `test-writer` (stops and asks before adding a test framework), `schema-designer` (proposes SQL and RLS, never applies it), `card-keeper` (Trello bookkeeping).
 
