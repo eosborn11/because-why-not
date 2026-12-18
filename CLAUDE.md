@@ -193,7 +193,7 @@ Erica approved this layout (`src/` plus one folder per screen) before any screen
 
 ## Branches and pushing
 
-- Each card gets its own branch and a PR into `main`. Erica reviews and merges. The branch is `feat/` plus the card name in lowercase, punctuation removed, spaces turned into hyphens (for example `feat/home-hero-header-and-list`). Every card branches from an up-to-date `main`, never from another card's branch.
+- Each card gets its own branch and a PR into `main`. When the CI checks pass, `/finish-card` squash-merges the PR itself; Erica's approval is the design approval up front. The branch is `feat/` plus the card name in lowercase, punctuation removed, spaces turned into hyphens (for example `feat/home-hero-header-and-list`). Every card branches from an up-to-date `main`, never from another card's branch.
 - Setup and docs commits not tied to a card also go on a branch and through a PR. The `main` ruleset on GitHub blocks direct pushes, requires a PR, and requires the CI checks (typecheck, audit, hook-tests) to pass. Nobody force-pushes or deletes `main`.
 - Never push to `main`. Pushing a card's branch to open its PR is part of `/finish-card`.
 - Git identity is Erica's personal GitHub account only (repo-level config).
@@ -220,7 +220,7 @@ One card is one PR-sized job that an agent can finish alone, labeled UI, Logic, 
 3. Erica approves: she moves it to Design Approved (only Erica does this). That one move approves the design (or, for a Logic or Data card, gives the go-ahead) to build.
 4. `/next-card` picks the next approved, unblocked card (or `/start-card <cardId>` starts a specific one) and moves it to In Development.
 5. `/finish-card` opens the PR and moves it to In Review.
-6. Erica merges the PR to `main`, and the card moves to Done ("Done" means merged to `main`). That unlocks the cards that depend on it.
+6. `/finish-card` waits for the CI checks, squash-merges the PR to `main`, and moves the card to Done ("Done" means merged to `main`). That unlocks the cards that depend on it. If a check fails and cannot be fixed, the card stays In Review and Erica is told.
 
 If a design changes after approval, Claude moves the card back to Awaiting Approval so Erica re-approves.
 
@@ -250,7 +250,7 @@ These are checklists. `/finish-card` runs them.
 - The design matches the Figma frames for every state shown (default, empty, loading, error).
 - The PR has a description (what, why, how to test).
 - The Trello card has a comment saying what was decided and why.
-- Erica merges the PR.
+- All PR checks pass and the PR is squash-merged to `main`. Erica checks the result on a device afterward; anything wrong becomes a comment or a new card.
 
 # Security
 
@@ -267,7 +267,7 @@ Hooks run by the harness, so they cannot be skipped. Everything lives in `.claud
 - `design-gate` (blocks edits and shell commands that write, move, or delete files under `src/`; the shell check is best-effort pattern matching in `.claude/hooks/shell-writes.mjs`, not a sandbox): no changes under `src/` (app, screens, components, hooks, store, lib, utils, constants) unless the active card (`.claude/current-card`) is in Design Approved or later and, for UI or unlabeled cards, has a Figma link (rule in `scripts/lib/card-ready.mjs`). Fails closed if Trello is unreachable.
 - `secrets-guard` (blocks edits, reads, and shell commands): never touch `.env`; never write key-shaped text into files. Use `node --env-file=.env ...` to run scripts.
 - `scope-guard` (blocks edits and shell commands): each card stays in its lane, set by its label. UI cards change app, screens, components, constants, hooks, utils. Logic cards change store, hooks, utils, lib, app, screens. Data cards change `supabase/` and `src/lib`. Claude proposes SQL but never applies it (`supabase db push`, `psql` and similar are blocked).
-- `approval-guard` (blocks shell commands): only Erica merges PRs, pushes to `main`, or moves cards to Design Approved or Done. No force pushes.
+- `approval-guard` (blocks shell commands): only Erica moves cards to Design Approved. Nobody pushes to `main` or force-pushes. PRs are merged only with `gh pr merge <n> --squash` (never `--admin`, never the API), and the `main` ruleset still needs every check to pass first. A PR that changes `.github/`, `.claude/`, `.githooks/`, `scripts/` or `CLAUDE.md` is merged by Erica, because a PR must not approve its own rules. Like the other hooks this is best-effort text matching; the ruleset is the real control.
 - `pr-gate` (blocks `gh pr create`): needs `.claude/review-passed`, written by `scripts/mark-reviewed.mjs` (clean tree plus typecheck) for the exact code being submitted. It checks the order of the steps, not that the reviewers really ran.
 - `quality-gate` (on finish): runs `npm run typecheck` when TypeScript or JavaScript changed.
 - Each hook has one job. Secrets are the one deliberate overlap (`secrets-guard`, the git `pre-commit` hook, and `security-reviewer`). Hook behavior is tested by `node scripts/test-hooks.mjs`.

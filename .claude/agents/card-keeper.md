@@ -14,7 +14,8 @@ You manage the "because-why-not" Trello board with `node --env-file=.env scripts
 
 ## Moving cards
 - Lists: Backlog, Awaiting Approval, Design Approved, In Development, In Review, Done.
-- **Never move a card to Design Approved or Done.** Only Erica does. The `approval-guard` hook blocks both.
+- **Never move a card to Design Approved.** Only Erica does. The `approval-guard` hook blocks it.
+- Move a card to Done only when you are told its PR is merged, and confirm that first (`gh pr view <number> --json state`).
 - Start development only when `card-status` exits 0, then move the card to In Development.
 - When a card's code is finished and its PR is open, move it to In Review.
 - If a design changes after approval, move the card back to Awaiting Approval and say what changed.

@@ -16,22 +16,34 @@ const check = (name, ok, extra = '') => {
   if (!ok) failed++;
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ` ${extra}`}`);
 };
-const hook = (name, input) => {
-  const r = spawnSync('node', [join(ROOT, '.claude', 'hooks', `${name}.mjs`)], { input: JSON.stringify(input), env, encoding: 'utf8' });
+const hook = (name, input, extraEnv = {}) => {
+  const r = spawnSync('node', [join(ROOT, '.claude', 'hooks', `${name}.mjs`)], { input: JSON.stringify(input), env: { ...env, ...extraEnv }, encoding: 'utf8' });
   return r.status;
 };
 const bash = (command) => ({ tool_name: 'Bash', tool_input: { command } });
 const file = (tool, path) => ({ tool_name: tool, tool_input: { file_path: join(ROOT, path) } });
 const scope = (labels) => writeFileSync(scopeFile, JSON.stringify({ labels }));
 
-// approval-guard: only Erica approves, merges, or pushes to main
+// approval-guard: only Erica approves designs; nobody pushes to main; merges must be plain squash merges
 const g = 'approval-guard';
-check('merge blocked', hook(g, bash('gh pr merge 5 --squash')) === 2);
+const appFiles = { APPROVAL_GUARD_FILES: 'src/screens/home/index.tsx\nsrc/components/Button/index.tsx' };
+check('squash merge allowed', hook(g, bash('gh pr merge 5 --squash --delete-branch'), appFiles) === 0);
+check('merge without squash blocked', hook(g, bash('gh pr merge 5 --merge'), appFiles) === 2);
+check('admin merge blocked', hook(g, bash('gh pr merge 5 --squash --admin'), appFiles) === 2);
+check('admin spelled with a global flag first blocked', hook(g, bash('gh --repo o/r pr merge 5 --squash --admin'), appFiles) === 2);
+check('merge through the API blocked', hook(g, bash('gh api -X PUT repos/o/r/pulls/5/merge'), appFiles) === 2);
+check('graphql merge blocked', hook(g, bash('gh api graphql -f query=mutation{mergePullRequest(input:{})}'), appFiles) === 2);
+check('gh alias blocked', hook(g, bash("gh alias set m 'pr merge'"), appFiles) === 2);
+check('PR touching the workflow blocked', hook(g, bash('gh pr merge 5 --squash'), { APPROVAL_GUARD_FILES: 'src/a.ts\n.github/workflows/checks.yml' }) === 2);
+check('PR touching a hook blocked', hook(g, bash('gh pr merge 5 --squash'), { APPROVAL_GUARD_FILES: '.claude/hooks/approval-guard.mjs' }) === 2);
+check('PR touching CLAUDE.md blocked', hook(g, bash('gh pr merge 5 --squash'), { APPROVAL_GUARD_FILES: 'CLAUDE.md' }) === 2);
+check('PR touching scripts blocked', hook(g, bash('gh pr merge 5 --squash'), { APPROVAL_GUARD_FILES: 'scripts/trello.mjs' }) === 2);
+check('Design Approved with extra args blocked', hook(g, bash('node --env-file=.env scripts/trello.mjs move-card abc "Design Approved" --x')) === 2);
 check('push to main blocked', hook(g, bash('git push origin main')) === 2);
 check('force push blocked', hook(g, bash('git push --force origin feat/home')) === 2);
 check('+refspec push blocked', hook(g, bash('git push origin +feat/home')) === 2);
 check('branch push allowed', hook(g, bash('git push -u origin feat/home')) === 0);
-check('move to Done blocked', hook(g, bash('node --env-file=.env scripts/trello.mjs move-card abc "Done"')) === 2);
+check('move to Done allowed', hook(g, bash('node --env-file=.env scripts/trello.mjs move-card abc "Done"')) === 0);
 check('move to Design Approved blocked', hook(g, bash('node --env-file=.env scripts/trello.mjs move-card abc "Design Approved"')) === 2);
 check('move to In Review allowed', hook(g, bash('node --env-file=.env scripts/trello.mjs move-card abc "In Review"')) === 0);
 check('commit message text ignored', hook(g, bash('git commit -m "Docs: never run gh pr merge"')) === 0);
