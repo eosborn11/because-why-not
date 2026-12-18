@@ -4,7 +4,7 @@ import HeroArtworkOutline from '@/components/HeroArtworkOutline';
 import HeroBackground from '@/components/HeroBackground';
 import ItemCategoryChip from '@/components/ItemCategoryChip';
 import OrbitArtwork from '@/components/OrbitArtwork';
-import { colors, type ItemCategory } from '@/constants';
+import { colors, radii, type ItemCategory } from '@/constants';
 
 import { colorLook, layouts, type HeroColor, type HeroLayout } from './heroCard.functions';
 import { styles } from './heroCard.styles';
@@ -39,7 +39,7 @@ export default function HeroCard({
   const spec = layouts[layout];
   const look = colorLook(layout === 'completed' ? 'green' : color);
   const isItemLayout = layout === 'item' || layout === 'completed';
-  const glow = layout === 'completed' ? { shadowColor: '#B8FF75', shadowOpacity: 0.22, shadowRadius: 11, shadowOffset: { width: 0, height: 0 }, elevation: 3 } : undefined;
+  const glow = layout === 'completed' ? { shadowColor: colors.lime, shadowOpacity: 0.22, shadowRadius: 11, shadowOffset: { width: 0, height: 0 }, elevation: 3 } : undefined;
 
   return (
     <View style={[styles.shell, glow, { backgroundColor: colors.panel }]}>
@@ -50,7 +50,7 @@ export default function HeroCard({
           glowColor={layout === 'passport' || layout === 'home' ? colors.lime : look.accent}
           glowOpacity={spec.glowOpacity}
           glow={spec.glow}
-          radius={20}
+          radius={radii.pill}
         />
         <View
           pointerEvents="none"

@@ -41,7 +41,7 @@ export default function Button({ label, onPress, kind = 'primary', color = 'gree
     );
   } else if (kind === 'secondary') {
     body = (
-      <GradientFrame border={gradient} radius={radii.input} fill={colors.panel} innerStyle={styles.surface}>
+      <GradientFrame border={gradient} borderAlpha={1} radius={radii.input} fill={colors.panel} innerStyle={[styles.surface, styles.surfaceFramed]}>
         {content}
       </GradientFrame>
     );

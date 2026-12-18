@@ -65,7 +65,7 @@ export default function DevComponents() {
           layout="completed"
           category="Experiences"
           status="✦  COMPLETED"
-          title={'Take a hot-air\n'}
+          title="Take a hot-air"
           accentTitle="balloon ride"
           motto="YOU DID THE THING."
         />

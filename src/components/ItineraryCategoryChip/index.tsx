@@ -1,4 +1,4 @@
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import CategoryIcon from '@/components/CategoryIcon';
 import Gradient from '@/components/Gradient';
@@ -34,11 +34,13 @@ export default function ItineraryCategoryChip({ category, selected = false, onPr
       style={styles.pressable}
     >
       {selected ? (
-        <Gradient name={gradient} style={[styles.chip, glowFor(gradient), { borderRadius: radii.chipSquare }]}>
-          {content}
-        </Gradient>
+        <View style={[glowFor(gradient), { borderRadius: radii.chipSquare }]}>
+          <Gradient name={gradient} style={[styles.chip, { borderRadius: radii.chipSquare }]}>
+            {content}
+          </Gradient>
+        </View>
       ) : (
-        <GradientFrame border={gradient} radius={radii.chipSquare} fill={colors.night} innerStyle={styles.chip}>
+        <GradientFrame border={gradient} radius={radii.chipSquare} fill={colors.night} innerStyle={styles.chipFramed}>
           {content}
         </GradientFrame>
       )}
