@@ -1,4 +1,4 @@
-import { CaretRight, Check } from 'phosphor-react-native';
+import { CaretRight, Stamp } from 'phosphor-react-native';
 import { Pressable, Text, View } from 'react-native';
 
 import CategoryIcon from '@/components/CategoryIcon';
@@ -65,7 +65,7 @@ export default function ItemCard({ category, title, completed = false, progress,
           ) : null}
         </View>
         {completed ? (
-          <Check size={18} color={colors.lime} weight="bold" />
+          <Stamp size={18} color={colors.lime} weight="bold" />
         ) : (
           <CaretRight size={18} color={colors.quiet} weight="bold" />
         )}

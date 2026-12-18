@@ -1,28 +1,20 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/constants/colors';
-import { fontFamily } from '@/constants/fonts';
+import { colors, spacing, typography } from '@/constants';
 
 export const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  display: {
-    color: colors.ink,
-    fontFamily: fontFamily.display,
-    fontSize: 28,
-  },
-  body: {
-    color: colors.muted,
-    fontFamily: fontFamily.regular,
-    fontSize: 16,
-  },
-  mono: {
-    color: colors.quiet,
-    fontFamily: fontFamily.mono,
-    fontSize: 14,
-  },
+  screen: { flex: 1, backgroundColor: colors.night },
+  content: { paddingHorizontal: spacing[6], gap: spacing[3] },
+  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  tagline: { ...typography.micro, color: colors.cyan },
+  headingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headingLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
+  heading: { ...typography.h3, color: colors.ink },
+  headingRight: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
+  countLink: { flexDirection: 'row', alignItems: 'center', gap: spacing[1] },
+  countText: { ...typography.micro, color: colors.quiet },
+  chipsRow: { flexDirection: 'row', gap: spacing[1] },
+  list: { gap: spacing[2] },
+  completedLabel: { ...typography.micro, color: colors.quiet, marginTop: spacing[3] },
+  floating: { position: 'absolute', right: spacing[6] },
 });
