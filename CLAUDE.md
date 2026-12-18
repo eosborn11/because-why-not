@@ -245,7 +245,7 @@ These are checklists. `/finish-card` runs them.
 # Definition of Done (card)
 
 - Typecheck passes.
-- `code-reviewer` and `security-reviewer` run, and Must fix, Critical, and High findings are fixed.
+- `code-reviewer` and `security-reviewer` run, and Must fix, Critical, and High findings are fixed. For UI cards, any difference from a Figma frame is a Must fix: fix it, or stop and ask Erica if it needs a shared component, token or dependency the card does not name. Nothing is merged with a known Figma difference.
 - Tests pass, once a test runner is approved. Until then, say that tests were not run.
 - The design matches the Figma frames for every state shown (default, empty, loading, error).
 - The PR has a description (what, why, how to test).
