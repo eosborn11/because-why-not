@@ -1,7 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { spacing } from '@/constants';
 
 import { devScreens, type DevScreen } from './devScreens.functions';
 import { styles } from './devMenu.styles';
@@ -15,7 +17,8 @@ export default function DevMenu() {
 
   const go = (screen: DevScreen) => {
     setOpen(false);
-    router.push(screen.href);
+    // navigate, not push, so hopping between screens does not grow the back stack.
+    router.navigate(screen.href);
   };
 
   return (
@@ -24,20 +27,21 @@ export default function DevMenu() {
         accessibilityRole="button"
         accessibilityLabel="Open the dev screen menu"
         onPress={() => setOpen(true)}
-        style={[styles.pill, { bottom: insets.bottom + 8 }]}
+        style={[styles.pill, { bottom: insets.bottom + spacing[2] }]}
       >
         <Text style={styles.pillLabel}>DEV</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <View style={[styles.sheet, { paddingBottom: insets.bottom + 24 }]}>
+          {/* A Pressable (not a View) so taps on the sheet itself do not reach the backdrop and close it. */}
+          <Pressable onPress={() => {}} style={[styles.sheet, { paddingBottom: insets.bottom + spacing[6] }]}>
             <Text style={styles.heading}>BUILT SCREENS</Text>
             {devScreens.map((screen) => (
-              <Pressable key={screen.label} accessibilityRole="button" onPress={() => go(screen)} style={styles.row}>
+              <Pressable key={String(screen.href)} accessibilityRole="button" onPress={() => go(screen)} style={styles.row}>
                 <Text style={styles.rowLabel}>{screen.label}</Text>
               </Pressable>
             ))}
-          </View>
+          </Pressable>
         </Pressable>
       </Modal>
     </>
