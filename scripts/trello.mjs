@@ -19,6 +19,8 @@
 //   show-card <cardId>                       Print a card's name, list, labels, description, attachment links and comments (oldest first).
 //   next-card                                Print the next card an agent may build (UI first, dependencies merged).
 
+import { execFileSync } from 'node:child_process';
+
 import { isReady, figmaLinks, LABELS, blockedBy, dependsOn, pickNext } from './lib/card-ready.mjs';
 
 const { TRELLO_API_KEY: key, TRELLO_TOKEN: token } = process.env;
@@ -103,9 +105,25 @@ async function createCard([listName, name, desc = '']) {
   console.log(`Created "${card.name}" in ${listName}: ${card.shortUrl} (id ${card.id})`);
 }
 
+// "Done" means merged to main. A card's branch is feat/ plus its name in kebab-case, so look for a
+// merged PR from that branch before letting the card move to Done.
+async function requireMergedPr(cardId) {
+  const { name } = await trello('GET', `/cards/${cardId}`, { fields: 'name' });
+  const branch = `feat/${name.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-')}`;
+  let merged = 0;
+  try {
+    const out = execFileSync('gh', ['pr', 'list', '--head', branch, '--state', 'merged', '--json', 'number', '-q', 'length'], { encoding: 'utf8' });
+    merged = Number(out.trim()) || 0;
+  } catch {
+    throw new Error('Could not check GitHub for a merged pull request, so the card was not moved to Done.');
+  }
+  if (!merged) throw new Error(`Not moved to Done: no merged pull request found for branch ${branch}.`);
+}
+
 // move-card <cardId> "<List>"
 async function moveCard([cardId, listName]) {
   if (!cardId || !listName) throw new Error('Usage: move-card <cardId> "<List>"');
+  if (/^done$/i.test(listName.trim())) await requireMergedPr(cardId);
   const card = await trello('PUT', `/cards/${cardId}`, { idList: await listIdByName(listName), pos: 'bottom' });
   console.log(`Moved "${card.name}" to ${listName}`);
 }
