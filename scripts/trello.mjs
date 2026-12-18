@@ -9,12 +9,17 @@
 //   move-card <cardId> "<List>"              Move a card to another list.
 //   comment <cardId> "<Text>"                Comment on a card.
 //   rename-card <cardId> "<New name>"         Rename a card.
+//   describe-card <cardId> "<Description>"   Replace a card's description.
+//   attach-url <cardId> <url> ["<name>"]     Attach a link (for example a Figma frame) to a card.
 //   archive-card <cardId>                    Archive a card.
 //   card-status <cardId>                     Show list, labels and Figma links; exits 1 if not ready to build.
 //   create-labels                            Create the UI / Logic / Data labels.
 //   label-card <cardId> <UI|Logic|Data>      Label a card.
+//   remove-attachment <cardId> <text>        Remove attachments whose name or link contains <text>.
+//   show-card <cardId>                       Print a card's name, list, labels, description, attachment links and comments (oldest first).
+//   next-card                                Print the next card an agent may build (UI first, dependencies merged).
 
-import { isReady, figmaLinks, LABELS } from './lib/card-ready.mjs';
+import { isReady, figmaLinks, LABELS, blockedBy, dependsOn, pickNext } from './lib/card-ready.mjs';
 
 const { TRELLO_API_KEY: key, TRELLO_TOKEN: token } = process.env;
 const BASE = 'https://api.trello.com/1';
@@ -119,6 +124,20 @@ async function renameCard([cardId, name]) {
   console.log(`Renamed to "${card.name}"`);
 }
 
+// describe-card <cardId> "<Description>"
+async function describeCard([cardId, desc]) {
+  if (!cardId || desc === undefined) throw new Error('Usage: describe-card <cardId> "<Description>"');
+  const card = await trello('PUT', `/cards/${cardId}`, { desc });
+  console.log(`Updated description of "${card.name}"`);
+}
+
+// attach-url <cardId> <url> ["<name>"]
+async function attachUrl([cardId, url, name]) {
+  if (!cardId || !url) throw new Error('Usage: attach-url <cardId> <url> ["<name>"]');
+  await trello('POST', `/cards/${cardId}/attachments`, { url, ...(name ? { name } : {}) });
+  console.log(`Attached ${name || url} to ${cardId}`);
+}
+
 // archive-card <cardId>
 async function archiveCard([cardId]) {
   if (!cardId) throw new Error('Usage: archive-card <cardId>');
@@ -130,17 +149,49 @@ async function archiveCard([cardId]) {
 async function cardStatus([cardId]) {
   if (!cardId) throw new Error('Usage: card-status <cardId>');
   const card = await trello('GET', `/cards/${cardId}`, { fields: 'name,desc,shortUrl,labels', list: 'true', attachments: 'true' });
-  const { ready, reason } = isReady(card);
+  const base = isReady(card);
+  const blocked = base.ready ? blockedBy(card, await openCards()) : [];
+  const ready = base.ready && blocked.length === 0;
+  const reason = base.ready ? (blocked.length ? `blocked: ${blocked.join('; ')}` : 'ok') : base.reason;
   console.log(JSON.stringify({
     name: card.name,
     list: card.list?.name,
     labels: (card.labels || []).map((l) => l.name),
     url: card.shortUrl,
     figma: figmaLinks(card),
+    dependsOn: dependsOn(card),
     ready,
     reason,
   }, null, 2));
   process.exit(ready ? 0 : 1);
+}
+
+// remove-attachment <cardId> <text>
+async function removeAttachment([cardId, text]) {
+  if (!cardId || !text) throw new Error('Usage: remove-attachment <cardId> <text>');
+  const atts = await trello('GET', `/cards/${cardId}/attachments`, { fields: 'name,url' });
+  const hits = atts.filter((a) => `${a.name} ${a.url}`.includes(text));
+  for (const a of hits) await trello('DELETE', `/cards/${cardId}/attachments/${a.id}`);
+  console.log(`Removed ${hits.length} attachment(s) matching "${text}"`);
+}
+
+// show-card <cardId>
+async function showCard([cardId]) {
+  if (!cardId) throw new Error('Usage: show-card <cardId>');
+  const card = await trello('GET', `/cards/${cardId}`, { fields: 'name,desc,shortUrl,labels', list: 'true', attachments: 'true' });
+  const actions = await trello('GET', `/cards/${cardId}/actions`, { filter: 'commentCard', limit: 1000 });
+  const comments = actions
+    .map((a) => ({ date: a.date, by: a.memberCreator?.username, text: a.data?.text }))
+    .sort((a, b) => a.date.localeCompare(b.date)); // oldest first, so the newest word comes last
+  console.log(JSON.stringify({
+    name: card.name,
+    list: card.list?.name,
+    labels: (card.labels || []).map((l) => l.name),
+    url: card.shortUrl,
+    desc: card.desc,
+    attachments: (card.attachments || []).map((a) => ({ name: a.name, url: a.url })),
+    comments,
+  }, null, 2));
 }
 
 // create-labels  (creates the UI / Logic / Data labels if missing)
@@ -167,6 +218,36 @@ async function labelCard([cardId, labelName]) {
   console.log(`Labeled ${cardId} as ${labelName}`);
 }
 
+// Every open card with its list name attached. (The board's cards endpoint does not expand the list,
+// so we ask for the lists with their cards instead.)
+async function openCards() {
+  const lists = await trello('GET', `/boards/${BOARD_ID}/lists`, {
+    cards: 'open',
+    card_fields: 'name,desc,pos,shortUrl,labels',
+    card_attachments: 'true',
+  });
+  return lists.flatMap((l) => l.cards.map((c) => ({ ...c, list: { name: l.name } })));
+}
+
+// next-card  (the next card an agent may build; exits 1 if there is none)
+async function nextCard() {
+  const result = pickNext(await openCards());
+  if (!result.next) {
+    console.log(JSON.stringify({
+      next: null,
+      inDevelopment: result.inDevelopment || null,
+      reason: result.reason,
+      skipped: result.skipped || [],
+    }, null, 2));
+    process.exit(1);
+  }
+  const c = result.next;
+  console.log(JSON.stringify({
+    next: { id: c.id, name: c.name, labels: c.labels.map((l) => l.name), url: c.shortUrl },
+    skipped: result.skipped,
+  }, null, 2));
+}
+
 // cards  (lists every open card grouped by list)
 async function cards() {
   const lists = await trello('GET', `/boards/${BOARD_ID}/lists`, { cards: 'open', card_fields: 'name,shortUrl' });
@@ -183,10 +264,15 @@ const commands = {
   'move-card': moveCard,
   comment,
   'rename-card': renameCard,
+  'describe-card': describeCard,
+  'attach-url': attachUrl,
   'archive-card': archiveCard,
   'card-status': cardStatus,
   'create-labels': createLabels,
   'label-card': labelCard,
+  'next-card': nextCard,
+  'show-card': showCard,
+  'remove-attachment': removeAttachment,
   cards,
 };
 const run = commands[process.argv[2]];
