@@ -20,7 +20,8 @@ type ProgressMeterProps = {
 
 export default function ProgressMeter({ done, total, label = 'MISSION PROGRESS', loading = false }: ProgressMeterProps) {
   const percent = loading ? 0 : getFillPercent(done, total);
-  const hasProgress = !loading && total > 0;
+  // The count turns lime once at least one entry is done (Gardens, 0 of 1, stays muted in Figma).
+  const hasProgress = !loading && done > 0;
   return (
     <View style={styles.meter}>
       <View style={styles.labels}>
