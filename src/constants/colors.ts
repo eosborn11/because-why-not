@@ -10,6 +10,7 @@ export const colors = {
   quiet: '#A99DBF', // quiet text
   dark: '#180B25', // text on bright gradients
   error: '#FF6B7A',
+  terminal: '#05050A', // fill of the Home loading terminal
 
   // neon
   pink: '#FF4FD8',
