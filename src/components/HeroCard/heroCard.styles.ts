@@ -11,7 +11,6 @@ export const styles = StyleSheet.create({
   eyebrow: { ...typography.tag, color: colors.orange },
   tag: { ...typography.tag },
   title: { ...typography.title, color: colors.ink },
-  titleItem: { maxWidth: 238 },
   titleAccent: { ...typography.title },
   homeMotto: { ...typography.body, color: colors.cyan },
   passportMotto: { ...typography.micro, color: colors.cyan },
