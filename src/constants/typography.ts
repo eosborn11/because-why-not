@@ -11,6 +11,7 @@ export const typography = {
   button: { fontFamily: fontFamily.bold, fontSize: 14, lineHeight: 20, letterSpacing: 0 },
   small: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, letterSpacing: 0 },
   tag: { fontFamily: fontFamily.mono, fontSize: 10, lineHeight: 15, letterSpacing: 0.8 },
+  terminal: { fontFamily: fontFamily.monoRegular, fontSize: 12, lineHeight: 18, letterSpacing: 0 },
   micro: { fontFamily: fontFamily.mono, fontSize: 9, lineHeight: 13, letterSpacing: 0.65 },
 } as const;
 

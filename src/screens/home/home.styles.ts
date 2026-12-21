@@ -17,4 +17,6 @@ export const styles = StyleSheet.create({
   list: { gap: spacing[2] },
   completedLabel: { ...typography.micro, color: colors.quiet, marginTop: spacing[3] },
   floating: { position: 'absolute', right: spacing[6] },
+  hangTight: { position: 'absolute', left: spacing[6], right: spacing[6], alignItems: 'center' },
+  hangTightText: { ...typography.small, color: colors.muted, textAlign: 'center' },
 });

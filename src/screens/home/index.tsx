@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { ArrowLineDown, FolderSimpleLock } from 'phosphor-react-native';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,9 +8,12 @@ import BrandLockup from '@/components/BrandLockup';
 import FloatingAddButton from '@/components/FloatingAddButton';
 import HeroCard from '@/components/HeroCard';
 import ItemCard from '@/components/ItemCard';
+import EmptyState from '@/components/EmptyState';
 import ItemCategoryChip from '@/components/ItemCategoryChip';
+import TerminalLoader from '@/components/TerminalLoader';
 import { colors, itemCategories, spacing } from '@/constants';
 import { useItems } from '@/hooks/useItems';
+import { filterByCategory, type CategoryFilter } from '@/utils/filterByCategory';
 import { getCompletedCount } from '@/utils/getCompletedCount';
 import { getItemProgress } from '@/utils/getItemProgress';
 import { sortCompletedLast } from '@/utils/sortCompletedLast';
@@ -18,20 +21,28 @@ import { sortCompletedLast } from '@/utils/sortCompletedLast';
 import { addItemHref, completedCountText, copy, itemHref } from './home.functions';
 import { styles } from './home.styles';
 
-// Home, filled state. Filters, empty and loading states come with the next Home card.
+// Home: filled, filtered, empty and loading states.
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { items } = useItems();
+  const { items, status } = useItems();
+  const [selected, setSelected] = useState<CategoryFilter>('All');
   const scrollRef = useRef<ScrollViewInstance>(null);
   // Where the COMPLETED label sits inside the scroll content (list top + label top).
   const listTop = useRef(0);
   const completedTop = useRef(0);
 
-  const sorted = sortCompletedLast(items);
+  const loading = status === 'loading';
+  // Tapping the chip that is already selected goes back to All.
+  const toggleCategory = (category: CategoryFilter) =>
+    setSelected((current) => (current === category ? 'All' : category));
+
+  // The count and the COMPLETED section follow the chosen filter.
+  const visible = filterByCategory(items, selected);
+  const sorted = sortCompletedLast(visible);
   const planned = sorted.filter((item) => !item.completed);
   const completed = sorted.filter((item) => item.completed);
-  const { done, total } = getCompletedCount(items);
+  const { done, total } = getCompletedCount(visible);
 
   const renderCard = (item: (typeof items)[number]) => (
     <ItemCard
@@ -66,8 +77,10 @@ export default function HomeScreen() {
             <FolderSimpleLock size={24} color={colors.orange} weight="bold" />
           </View>
           <View style={styles.headingRight}>
-            <ItemCategoryChip category="All" selected />
-            {completed.length > 0 ? (
+            <ItemCategoryChip category="All" selected={selected === 'All'} onPress={() => setSelected('All')} />
+            {loading ? (
+              <Text style={styles.countText}>{copy.linking}</Text>
+            ) : completed.length > 0 ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={completedCountText(done, total)}
@@ -79,33 +92,52 @@ export default function HomeScreen() {
                 <Text style={styles.countText}>{completedCountText(done, total)}</Text>
                 <ArrowLineDown size={10} color={colors.quiet} weight="bold" />
               </Pressable>
-            ) : null}
+            ) : (
+              <Text style={styles.countText}>{completedCountText(done, total)}</Text>
+            )}
           </View>
         </View>
 
         <View style={styles.chipsRow}>
           {itemCategories.map((category) => (
-            <ItemCategoryChip key={category} category={category} />
+            <ItemCategoryChip
+              key={category}
+              category={category}
+              selected={selected === category}
+              onPress={() => toggleCategory(category)}
+            />
           ))}
         </View>
 
-        <View style={styles.list} onLayout={(event) => (listTop.current = event.nativeEvent.layout.y)}>
-          {planned.map(renderCard)}
-          {completed.length > 0 ? (
-            <Text
-              style={styles.completedLabel}
-              onLayout={(event) => (completedTop.current = event.nativeEvent.layout.y)}
-            >
-              {copy.completedLabel}  /  {completed.length}
-            </Text>
-          ) : null}
-          {completed.map(renderCard)}
-        </View>
+        {loading ? (
+          <TerminalLoader />
+        ) : visible.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <View style={styles.list} onLayout={(event) => (listTop.current = event.nativeEvent.layout.y)}>
+            {planned.map(renderCard)}
+            {completed.length > 0 ? (
+              <Text
+                style={styles.completedLabel}
+                onLayout={(event) => (completedTop.current = event.nativeEvent.layout.y)}
+              >
+                {copy.completedLabel}  /  {completed.length}
+              </Text>
+            ) : null}
+            {completed.map(renderCard)}
+          </View>
+        )}
       </ScrollView>
 
-      <View pointerEvents="box-none" style={[styles.floating, { bottom: insets.bottom + spacing[6] }]}>
-        <FloatingAddButton onPress={() => router.push(addItemHref)} />
-      </View>
+      {loading ? (
+        <View pointerEvents="none" style={[styles.hangTight, { bottom: insets.bottom + spacing[2] }]}>
+          <Text style={styles.hangTightText}>{copy.hangTight}</Text>
+        </View>
+      ) : (
+        <View pointerEvents="box-none" style={[styles.floating, { bottom: insets.bottom + spacing[6] }]}>
+          <FloatingAddButton onPress={() => router.push(addItemHref)} />
+        </View>
+      )}
     </View>
   );
 }
