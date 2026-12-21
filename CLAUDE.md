@@ -165,7 +165,7 @@ supabase/migrations/         # SQL migrations (planned, added with the Supabase 
 .githooks/                   # git hooks (commit-msg, pre-commit, pre-push)
 ```
 
-All app code lives under `src/`, and the `@/` import alias points at `src/`. Expo's docs say the `app` folder is exclusively for routes and treats every file in it as a route, so a screen's files live in `src/screens/[screen-name]/` and its route file in `src/app/` is a one-line re-export. Tests (once Erica approves a test runner) live beside the code as `*.test.ts(x)`.
+All app code lives under `src/`, and the `@/` import alias points at `src/`. Expo's docs say the `app` folder is exclusively for routes and treats every file in it as a route, so a screen's files live in `src/screens/[screen-name]/` and its route file in `src/app/` is a one-line re-export. Tests (Jest, run with `npm test`) live beside the code as `*.test.ts(x)`.
 
 Erica approved this layout (`src/` plus one folder per screen) before any screens were built. The home route is a scaffolding placeholder, not an approved product design.
 
@@ -246,7 +246,7 @@ These are checklists. `/finish-card` runs them.
 
 - Typecheck passes.
 - `code-reviewer` and `security-reviewer` run, and Must fix, Critical, and High findings are fixed. For UI cards, any difference from a Figma frame is a Must fix: fix it, or stop and ask Erica if it needs a shared component, token or dependency the card does not name. Nothing is merged with a known Figma difference.
-- Tests pass, once a test runner is approved. Until then, say that tests were not run.
+- Tests pass (`npm test`).
 - The design matches the Figma frames for every state shown (default, empty, loading, error).
 - The PR has a description (what, why, how to test).
 - The Trello card has a comment saying what was decided and why.
@@ -272,7 +272,7 @@ Hooks run by the harness, so they cannot be skipped. Everything lives in `.claud
 - `quality-gate` (on finish): runs `npm run typecheck` when TypeScript or JavaScript changed.
 - Each hook has one job. Secrets are the one deliberate overlap (`secrets-guard`, the git `pre-commit` hook, and `security-reviewer`). Hook behavior is tested by `node scripts/test-hooks.mjs`.
 - Git hooks (`.githooks/`): `commit-msg` enforces the prefix rules; `pre-commit` blocks staged env files and key-shaped text; `pre-push` runs the typecheck and blocks high or critical `npm audit` findings.
-- GitHub (`.github/workflows/checks.yml` and the `main` ruleset): CI runs `typecheck`, `audit` and `hook-tests` on every PR, and GitHub's CodeQL code scanning scans the TypeScript and the workflow files. The ruleset blocks merging until all three checks pass and CodeQL finds no new high-severity problems. GitHub secret scanning and push protection are also on, and they run silently. This is the enforcement that cannot be skipped from the terminal; the local hooks above only catch mistakes.
+- GitHub (`.github/workflows/checks.yml` and the `main` ruleset): CI runs `typecheck`, `audit`, `hook-tests` and `tests` (Jest) on every PR, and GitHub's CodeQL code scanning scans the TypeScript and the workflow files. The ruleset blocks merging until all three checks pass and CodeQL finds no new high-severity problems. GitHub secret scanning and push protection are also on, and they run silently. This is the enforcement that cannot be skipped from the terminal; the local hooks above only catch mistakes.
 
 Agents (`.claude/agents/`): `figma-planner` (plan from a spec before coding), `code-reviewer`, `security-reviewer`, `test-writer` (stops and asks before adding a test framework), `schema-designer` (proposes SQL and RLS, never applies it), `card-keeper` (Trello bookkeeping).
 
