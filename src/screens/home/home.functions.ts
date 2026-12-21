@@ -11,6 +11,8 @@ export const copy = {
   heroMotto: 'Places to go. Things to do. Stories to tell.',
   heading: 'Mission Files',
   completedLabel: 'COMPLETED',
+  linking: 'LINKING',
+  hangTight: 'Hang tight, agent.',
 } as const;
 
 export const completedCountText = (done: number, total: number) => `${done} of ${total} completed`;
