@@ -1,4 +1,4 @@
-import { heroColorFor, itemPositionLabel, splitTitle } from './item.functions';
+import { filterEntries, heroColorFor, itemPositionLabel, splitTitle, stopCountLabel } from './item.functions';
 
 describe('splitTitle', () => {
   it.each([
@@ -27,5 +27,33 @@ describe('heroColorFor', () => {
     expect(heroColorFor('Places')).toBe('cyan');
     expect(heroColorFor('Attractions')).toBe('green');
     expect(heroColorFor('Events')).toBe('orange');
+  });
+});
+
+describe('stopCountLabel', () => {
+  it('uses the singular for one stop', () => {
+    expect(stopCountLabel(1)).toBe('1 STOP');
+    expect(stopCountLabel(3)).toBe('3 STOPS');
+    expect(stopCountLabel(0)).toBe('0 STOPS');
+  });
+});
+
+describe('filterEntries', () => {
+  const entries = [
+    { id: 'a', category: 'Places' as const },
+    { id: 'b', category: 'Dining' as const },
+    { id: 'c', category: 'Attractions' as const },
+  ];
+
+  it('shows everything for All, numbered from 1', () => {
+    expect(filterEntries(entries, 'All').map(({ order }) => order)).toEqual([1, 2, 3]);
+  });
+
+  it('keeps each entry’s place in the full itinerary when filtered', () => {
+    expect(filterEntries(entries, 'Dining')).toEqual([{ entry: entries[1], order: 2 }]);
+  });
+
+  it('returns nothing when no entry matches', () => {
+    expect(filterEntries(entries, 'Events')).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 
-import type { ItemCategory } from '@/constants';
+import { itineraryCategories, type ItemCategory, type ItineraryCategory } from '@/constants';
 import type { HeroColor } from '@/components/HeroCard/heroCard.functions';
 
 // The Edit item route is added by the Edit item card, so the typed route is cast until then.
@@ -45,4 +45,32 @@ export function splitTitle(title: string): [string, string] {
     }
   }
   return [words.slice(0, best).join(' '), words.slice(best).join(' ')];
+}
+
+// The Add and Edit itinerary entry routes are added by their own cards, so the typed routes are cast until then.
+export const addEntryHref = (itemId: string) => `/add-entry/${itemId}` as Href;
+export const editEntryHref = (entryId: string) => `/edit-entry/${entryId}` as Href;
+
+export const itineraryCopy = {
+  heading: 'Itinerary',
+  addButton: 'Add to itinerary',
+  emptyTitle: 'No stops on the map.',
+  emptyDescription: 'Add a stop, a place to stay, or a bite worth the detour.',
+} as const;
+
+export type ItineraryFilter = 'All' | ItineraryCategory;
+export const itineraryFilters: readonly ItineraryFilter[] = ['All', ...itineraryCategories];
+
+// "3 STOPS", "1 STOP", "0 STOPS"
+export const stopCountLabel = (count: number) => `${count} ${count === 1 ? 'STOP' : 'STOPS'}`;
+
+// The entries to show for the chosen chip. Each keeps its place in the full itinerary
+// (order starts at 1), so "Nishiki Market" stays 02 when only Dining is shown.
+export function filterEntries<T extends { category: ItineraryCategory }>(
+  entries: T[],
+  filter: ItineraryFilter,
+): { entry: T; order: number }[] {
+  return entries
+    .map((entry, index) => ({ entry, order: index + 1 }))
+    .filter(({ entry }) => filter === 'All' || entry.category === filter);
 }

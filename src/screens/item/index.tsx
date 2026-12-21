@@ -1,24 +1,42 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { PencilSimple } from 'phosphor-react-native';
+import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import BackAndTitleBar from '@/components/BackAndTitleBar';
+import Button from '@/components/Button';
+import EmptyState from '@/components/EmptyState';
 import HeroCard from '@/components/HeroCard';
+import ItineraryCategoryChip from '@/components/ItineraryCategoryChip';
+import ItineraryEntryCard from '@/components/ItineraryEntryCard';
 import ProgressMeter from '@/components/ProgressMeter';
 import { colors } from '@/constants';
 import { useItem } from '@/hooks/useItem';
 import { getItemProgress } from '@/utils/getItemProgress';
 
-import { copy, editItemHref, heroColorFor, itemPositionLabel, splitTitle } from './item.functions';
+import {
+  addEntryHref,
+  copy,
+  editEntryHref,
+  editItemHref,
+  filterEntries,
+  heroColorFor,
+  itemPositionLabel,
+  itineraryCopy,
+  itineraryFilters,
+  splitTitle,
+  stopCountLabel,
+  type ItineraryFilter,
+} from './item.functions';
 import { styles } from './item.styles';
 
-// The top of the Item screen: back bar, hero, progress and field notes.
-// The itinerary list below comes with the next Item card.
+// The Item screen: back bar, hero, progress, field notes and the itinerary.
 export default function ItemScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { item, index, total } = useItem(id);
+  const [filter, setFilter] = useState<ItineraryFilter>('All');
 
   // No frame shows an unknown id, so it just goes back to Home.
   if (!item) return <Redirect href="/home" />;
@@ -28,7 +46,7 @@ export default function ItemScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.navRow}>
           <BackAndTitleBar label={itemPositionLabel(index, total)} onBack={() => router.back()} />
           <Pressable
@@ -68,7 +86,53 @@ export default function ItemScreen() {
           <Text style={styles.notesHeading}>{copy.notesHeading}</Text>
           <Text style={styles.notesBody}>{item.notes}</Text>
         </View>
+
+        {/* Figma keeps this section's own 8px gap between the heading, chips and entries. */}
+        <View style={styles.itinerary}>
+          <View style={styles.itineraryHeader}>
+            <Text style={styles.itineraryHeading}>{itineraryCopy.heading}</Text>
+            <Text style={styles.stopCount}>{stopCountLabel(item.entries.length)}</Text>
+          </View>
+
+          {item.entries.length === 0 ? (
+            <EmptyState title={itineraryCopy.emptyTitle} description={itineraryCopy.emptyDescription} />
+          ) : (
+            <>
+              <View style={styles.chipsRow}>
+                {itineraryFilters.map((category) => (
+                  <ItineraryCategoryChip
+                    key={category}
+                    category={category}
+                    selected={filter === category}
+                    onPress={() => setFilter(category)}
+                  />
+                ))}
+              </View>
+              <View style={styles.entries}>
+                {filterEntries(item.entries, filter).map(({ entry, order }) => (
+                  <ItineraryEntryCard
+                    key={entry.id}
+                    category={entry.category}
+                    title={entry.title}
+                    order={order}
+                    done={entry.done}
+                    onEdit={() => router.push(editEntryHref(entry.id))}
+                  />
+                ))}
+              </View>
+            </>
+          )}
+        </View>
       </ScrollView>
+
+      <View style={styles.actions}>
+        <Button
+          label={itineraryCopy.addButton}
+          kind="secondary"
+          color="blue"
+          onPress={() => router.push(addEntryHref(item.id))}
+        />
+      </View>
     </SafeAreaView>
   );
 }
