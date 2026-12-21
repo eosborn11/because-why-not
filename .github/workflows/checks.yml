@@ -2,7 +2,7 @@ name: Checks
 
 # Runs on every pull request into main, and on main itself.
 # Each job is a separate check, so GitHub can require them one by one
-# (see the "main" ruleset: typecheck, audit, hook-tests).
+# (see the "main" ruleset: typecheck, audit, hook-tests; tests is added once Erica approves).
 on:
   pull_request:
     branches: [main]
@@ -49,3 +49,17 @@ jobs:
           node-version: 24
       # The guard hooks and Trello helpers have no dependencies, so no npm install.
       - run: node scripts/test-hooks.mjs
+
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Jest through the same script as local runs (the --no-watchman flag is harmless here).
+      - run: npm test
