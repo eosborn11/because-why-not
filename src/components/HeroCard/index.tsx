@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import HeroArtworkOutline from '@/components/HeroArtworkOutline';
+import GradientText from '@/components/GradientText';
 import HeroBackground from '@/components/HeroBackground';
 import ItemCategoryChip from '@/components/ItemCategoryChip';
 import OrbitArtwork from '@/components/OrbitArtwork';
@@ -69,10 +70,17 @@ export default function HeroCard({
         ) : null}
 
         <View>
-          <Text style={[styles.title, isItemLayout && styles.titleItem]} numberOfLines={isItemLayout ? 2 : undefined}>
+          <Text style={styles.title} numberOfLines={isItemLayout ? 2 : undefined}>
             {title}
           </Text>
-          {accentTitle ? <Text style={[styles.titleAccent, { color: look.accent }]}>{accentTitle}</Text> : null}
+          {accentTitle ? (
+            // Completed cards fill the accent line with the lime-to-teal gradient (Figma 2:593); the others stay one color.
+            layout === 'completed' ? (
+              <GradientText gradient="voltage">{accentTitle}</GradientText>
+            ) : (
+              <Text style={[styles.titleAccent, { color: look.accent }]}>{accentTitle}</Text>
+            )
+          ) : null}
         </View>
 
         <Text
