@@ -12,5 +12,6 @@ export const devScreens: DevScreen[] = [
   { label: 'Item: Gardens (not started)', href: '/item/gardens' as Href },
   { label: 'Item: Desert festival (no itinerary)', href: '/item/desert' as Href },
   { label: 'Item: Hot-air balloon (completed)', href: '/item/balloon' as Href },
+  { label: 'Add itinerary entry (Kyoto)', href: '/add-entry/kyoto' as Href },
   { label: 'Component gallery', href: '/dev/components' },
 ];
