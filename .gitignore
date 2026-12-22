@@ -46,3 +46,6 @@ yarn-error.*
 .claude/current-card-scope
 .claude/review-passed
 .claude/settings.local.json
+
+# JetBrains editor settings
+.idea/
