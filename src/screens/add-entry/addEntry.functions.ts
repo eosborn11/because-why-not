@@ -1,0 +1,21 @@
+import type { ItineraryCategory } from '@/constants/categories';
+
+// Copy from the Figma frame "14 Add itinerary entry".
+export const copy = {
+  backLabel: 'ITEM / ITINERARY',
+  eyebrow: '02 / PLAN A STOP',
+  title: 'Add itinerary entry',
+  subtitle: 'Make a plan, one stop at a time.',
+  parentLabel: 'ITINERARY FOR',
+  titleLabel: 'TITLE *',
+  titlePlaceholder: 'Name this stop',
+  categoryLabel: 'ITINERARY CATEGORY *',
+  locationLabel: 'LOCATION OR LINK · OPTIONAL',
+  locationPlaceholder: 'Address or https://…',
+  notesLabel: 'NOTES · OPTIONAL',
+  notesPlaceholder: 'Timing, tickets, or a little reminder…',
+  submit: 'Add to itinerary',
+} as const;
+
+// The frame lays the category chips out in two rows: three, then Events on its own.
+export const chipRows: ItineraryCategory[][] = [['Places', 'Attractions', 'Dining'], ['Events']];
