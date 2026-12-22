@@ -55,5 +55,9 @@
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
     }
+  },
+  "overrides": {
+    "plist": "^6.0.1",
+    "parse5": "^8.1.1"
   }
 }
