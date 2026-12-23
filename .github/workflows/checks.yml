@@ -2,7 +2,7 @@ name: Checks
 
 # Runs on every pull request into main, and on main itself.
 # Each job is a separate check, so GitHub can require them one by one
-# (see the "main" ruleset: typecheck, audit, hook-tests; tests is added once Erica approves).
+# (see the "main" ruleset: typecheck, audit, hook-tests, tests).
 on:
   pull_request:
     branches: [main]
