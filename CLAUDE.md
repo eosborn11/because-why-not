@@ -194,7 +194,7 @@ Erica approved this layout (`src/` plus one folder per screen) before any screen
 ## Branches and pushing
 
 - Each card gets its own branch and a PR into `main`. When the CI checks pass, `/finish-card` squash-merges the PR itself; Erica's approval is the design approval up front. The branch is `feat/` plus the card name in lowercase, punctuation removed, spaces turned into hyphens (for example `feat/home-hero-header-and-list`). Every card branches from an up-to-date `main`, never from another card's branch.
-- Setup and docs commits not tied to a card also go on a branch and through a PR. The `main` ruleset on GitHub blocks direct pushes, requires a PR, and requires the CI checks (typecheck, audit, hook-tests) to pass. Nobody force-pushes or deletes `main`.
+- Setup and docs commits not tied to a card also go on a branch and through a PR. The `main` ruleset on GitHub blocks direct pushes, requires a PR, and requires the CI checks (typecheck, audit, hook-tests, tests) to pass. Nobody force-pushes or deletes `main`.
 - Never push to `main`. Pushing a card's branch to open its PR is part of `/finish-card`.
 - Git identity is Erica's personal GitHub account only (repo-level config).
 
@@ -272,7 +272,7 @@ Hooks run by the harness, so they cannot be skipped. Everything lives in `.claud
 - `quality-gate` (on finish): runs `npm run typecheck` when TypeScript or JavaScript changed.
 - Each hook has one job. Secrets are the one deliberate overlap (`secrets-guard`, the git `pre-commit` hook, and `security-reviewer`). Hook behavior is tested by `node scripts/test-hooks.mjs`.
 - Git hooks (`.githooks/`): `commit-msg` enforces the prefix rules; `pre-commit` blocks staged env files and key-shaped text; `pre-push` runs the typecheck and blocks high or critical `npm audit` findings.
-- GitHub (`.github/workflows/checks.yml` and the `main` ruleset): CI runs `typecheck`, `audit`, `hook-tests` and `tests` (Jest) on every PR, and GitHub's CodeQL code scanning scans the TypeScript and the workflow files. The ruleset blocks merging until all three checks pass and CodeQL finds no new high-severity problems. GitHub secret scanning and push protection are also on, and they run silently. This is the enforcement that cannot be skipped from the terminal; the local hooks above only catch mistakes.
+- GitHub (`.github/workflows/checks.yml` and the `main` ruleset): CI runs `typecheck`, `audit`, `hook-tests` and `tests` (Jest) on every PR, and GitHub's CodeQL code scanning scans the TypeScript and the workflow files. The ruleset blocks merging until all four checks pass and CodeQL finds no new high-severity problems. GitHub secret scanning and push protection are also on, and they run silently. This is the enforcement that cannot be skipped from the terminal; the local hooks above only catch mistakes.
 
 Agents (`.claude/agents/`): `figma-planner` (plan from a spec before coding), `code-reviewer`, `security-reviewer`, `test-writer` (stops and asks before adding a test framework), `schema-designer` (proposes SQL and RLS, never applies it), `card-keeper` (Trello bookkeeping).
 
