@@ -9,10 +9,11 @@ const strengths = {
   floating: { shadowOpacity: 0.34, shadowRadius: 12, elevation: 6 }, // floating add button
 } as const;
 
-// Glow behind a surface, in the gradient's first color.
-export function glowFor(gradient: GradientName, strength: keyof typeof strengths = 'soft'): ViewStyle {
+// Glow behind a surface, in the gradient's first color unless a color is given
+// (a selected Events chip on Home glows orange although its gradient starts hot pink).
+export function glowFor(gradient: GradientName, strength: keyof typeof strengths = 'soft', color?: string): ViewStyle {
   return {
-    shadowColor: gradients[gradient][0],
+    shadowColor: color ?? gradients[gradient][0],
     shadowOffset: { width: 0, height: strength === 'soft' ? 0 : 4 },
     ...strengths[strength],
   };
