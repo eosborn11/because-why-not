@@ -20,8 +20,9 @@ Start work on Trello card $ARGUMENTS. This file is the single place that says wh
 7. Move the card to In Development with `move-card` (skip this if it is already there). Never add or change card labels; labels are Erica's call.
 
 ## 4. Plan
+7a. Read the existing code before planning (see "Read the existing code first" in CLAUDE.md): the closest sibling screen or component, the hooks and utils that already do part of the job, and the nearest test file. The plan follows their pattern.
 8. UI cards: run the `figma-planner` agent. Data cards: run the `schema-designer` agent. Logic cards: write a short plan yourself.
-9. Post the plan as a short comment on the card (use `card-keeper`), starting with "Plan:". It is the record of what was intended, and a place for Erica to steer.
+9. Post the plan as a short comment on the card (use `card-keeper`), starting with "Plan:". Include a line "Pattern: <files followed>" (or "Pattern: none, nothing similar exists"). It is the record of what was intended, and a place for Erica to steer.
 
 ## 5. Build
 10. Build the card. UI cards run on sample data from `src/constants/sample-data.ts` and have no store or Supabase calls. Logic cards wire real data in later.
