@@ -17,7 +17,7 @@ type ItemCategoryChipProps = {
 
 // Filter chip shown on Home. Pill shaped. Selected chips fill with the category gradient.
 export default function ItemCategoryChip({ category, selected = false, onPress }: ItemCategoryChipProps) {
-  const { gradient } = categoryStyle(category, 'item');
+  const { gradient, accent } = categoryStyle(category, 'item');
   const content = (
     <>
       {category !== 'All' ? <CategoryIcon category={category} surface="item" size={13} color={selected ? colors.dark : undefined} /> : null}
@@ -34,7 +34,7 @@ export default function ItemCategoryChip({ category, selected = false, onPress }
       style={styles.pressable}
     >
       {selected ? (
-        <View style={[glowFor(gradient), { borderRadius: radii.pill }]}>
+        <View style={[glowFor(gradient, 'soft', accent), { borderRadius: radii.pill }]}>
           <Gradient name={gradient} style={[styles.chip, { borderRadius: radii.pill }]}>
             {content}
           </Gradient>
