@@ -17,16 +17,18 @@ type ButtonProps = {
   disabled?: boolean;
   /** Stretch to the full width of the parent (default). Text buttons size to their content. */
   fullWidth?: boolean;
+  /** Show the icon that goes with the kind (default). A few Figma buttons, like "Keep item", have none. */
+  showIcon?: boolean;
 };
 
-export default function Button({ label, onPress, kind = 'primary', color = 'green', disabled = false, fullWidth }: ButtonProps) {
+export default function Button({ label, onPress, kind = 'primary', color = 'green', disabled = false, fullWidth, showIcon = true }: ButtonProps) {
   const stretch = fullWidth ?? kind !== 'text';
   const gradient = accentGradient[color];
   const textColor = labelColor(kind, color);
   const content = (
     <View style={styles.content}>
       <Text style={[styles.label, { color: textColor }]}>{label}</Text>
-      <ButtonIcon kind={kind} color={textColor} />
+      {showIcon ? <ButtonIcon kind={kind} color={textColor} /> : null}
     </View>
   );
 
