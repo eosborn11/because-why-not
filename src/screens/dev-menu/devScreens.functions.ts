@@ -8,6 +8,7 @@ export type DevScreen = { label: string; href: Href };
 export const devScreens: DevScreen[] = [
   { label: 'Home', href: '/home' },
   { label: 'Sign in', href: '/sign-in' },
+  { label: 'Add item', href: '/add-item' as Href },
   { label: 'Item: Kyoto (planned)', href: '/item/kyoto' as Href },
   { label: 'Item: Gardens (not started)', href: '/item/gardens' as Href },
   { label: 'Item: Desert festival (no itinerary)', href: '/item/desert' as Href },
