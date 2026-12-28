@@ -177,6 +177,13 @@ Erica approved this layout (`src/` plus one folder per screen) before any screen
 - Custom hooks: always in `src/hooks`.
 - Shared logic: always in `src/utils` to prevent repetition.
 
+## Read the existing code first
+
+- Before writing any code (card work or not), read the code that already does something similar and follow its pattern: file layout, naming, how state and hooks are used, how styles and tokens are used, how tests are written.
+- Look first for: a sibling screen or component, the hook or util that already does the job, and the nearest existing test. Reuse before writing new.
+- Say in the plan (the card's "Plan:" comment) which files were used as the pattern. If nothing similar exists, say so.
+- If the existing pattern looks wrong or a card needs a different one, do not quietly diverge or "fix" it on the side: follow the pattern, and flag it to Erica (a comment on the card) as its own change.
+
 ## Commits and PRs
 
 - Commit messages are one line: `Prefix: short imperative message`. No body. The one exception is the `Co-Authored-By` trailer on commits Claude makes.
