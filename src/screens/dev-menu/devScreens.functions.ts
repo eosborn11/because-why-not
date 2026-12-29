@@ -7,6 +7,7 @@ export type DevScreen = { label: string; href: Href };
 // Routes Metro has not generated types for yet are cast with `as Href`. The Release prep card deletes the dev menu.
 export const devScreens: DevScreen[] = [
   { label: 'Home', href: '/home' },
+  { label: 'Sign up', href: '/sign-up' as Href },
   { label: 'Sign in', href: '/sign-in' },
   { label: 'Add item', href: '/add-item' as Href },
   { label: 'Item: Kyoto (planned)', href: '/item/kyoto' as Href },
