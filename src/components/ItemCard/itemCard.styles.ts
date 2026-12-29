@@ -12,5 +12,5 @@ export const styles = StyleSheet.create({
   progress: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   track: { flex: 1, height: 4, borderRadius: radii.progress, backgroundColor: colors.line },
   fill: { height: 4, borderRadius: radii.progress },
-  count: { ...typography.micro, color: colors.lime, minWidth: 31, textAlign: 'right' },
+  count: { ...typography.micro, minWidth: 31, textAlign: 'right' },
 });

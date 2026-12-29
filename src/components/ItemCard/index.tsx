@@ -58,7 +58,7 @@ export default function ItemCard({ category, title, completed = false, progress,
                   <Gradient name={completed ? 'voltage' : gradient} style={[styles.fill, { width: `${percent}%` }]} />
                 ) : null}
               </View>
-              <Text style={styles.count}>
+              <Text style={[styles.count, { color: accent }]}>
                 {progress.done} / {progress.total}
               </Text>
             </View>
