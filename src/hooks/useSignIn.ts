@@ -22,6 +22,8 @@ export function useSignIn() {
   const onSignIn = () => router.replace('/home');
   // The /sign-up route is added by the Sign up card, so the typed route is cast until then.
   const onSignUp = () => router.push('/sign-up' as Href);
+  // The /forgot-password route is added by the Forgot password card, so the typed route is cast until then.
+  const onForgotPassword = () => router.push('/forgot-password' as Href);
 
-  return { email, setEmail, password, setPassword, onSignIn, onSignUp, state };
+  return { email, setEmail, password, setPassword, onSignIn, onSignUp, onForgotPassword, state };
 }

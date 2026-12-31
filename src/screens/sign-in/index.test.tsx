@@ -30,6 +30,12 @@ describe('SignInScreen', () => {
     expect(mockReplace).toHaveBeenCalledWith('/home');
   });
 
+  it('opens Forgot password from the link', async () => {
+    await render(<SignInScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Forgot password?' }));
+    expect(mockPush).toHaveBeenCalledWith('/forgot-password');
+  });
+
   it('shows the wrong details message', async () => {
     mockParams = { state: 'wrong-details' };
     await render(<SignInScreen />);

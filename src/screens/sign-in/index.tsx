@@ -17,7 +17,7 @@ const messages = {
 } as const;
 
 export default function SignInScreen() {
-  const { email, setEmail, password, setPassword, onSignIn, onSignUp, state } = useSignIn();
+  const { email, setEmail, password, setPassword, onSignIn, onSignUp, onForgotPassword, state } = useSignIn();
   const fieldErrors = state === 'field-errors';
   const loading = state === 'loading';
   const message = state === 'wrong-details' || state === 'network-failure' ? messages[state] : null;
@@ -60,8 +60,7 @@ export default function SignInScreen() {
             password={!fieldErrors}
           />
           <View style={styles.textButton}>
-            {/* No frame shows where this goes, so it does nothing yet. */}
-            <Button kind="text" color="blue" label="Forgot password?" fullWidth />
+            <Button kind="text" color="blue" label="Forgot password?" onPress={onForgotPassword} fullWidth />
           </View>
           {message ? <FormMessage message={message} /> : null}
         </View>
