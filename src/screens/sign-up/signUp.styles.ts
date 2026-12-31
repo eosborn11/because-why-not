@@ -11,8 +11,11 @@ export const styles = StyleSheet.create({
   title: { ...typography.h2, color: colors.ink },
   subtitle: { ...typography.body, color: colors.muted },
   fields: { gap: spacing[3] },
+  // The error frames pack the messages closer to the fields.
+  fieldsTight: { gap: 6 },
   // Figma lays the text button out in a fixed 180px box with the label centered.
   textButton: { width: 180 },
+  loading: { opacity: 0.6 },
   actions: { paddingHorizontal: spacing[6], paddingVertical: spacing[2], gap: spacing[2] },
   signInRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1] },
   signInPrompt: { ...typography.small, color: colors.muted },
