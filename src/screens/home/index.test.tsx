@@ -5,7 +5,8 @@ import { useItems } from '@/hooks/useItems';
 
 import HomeScreen from './index';
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
@@ -14,6 +15,16 @@ jest.mock('@/hooks/useItems');
 const mockUseItems = jest.mocked(useItems);
 
 describe('HomeScreen', () => {
+  beforeEach(() => mockPush.mockClear());
+
+  it('shows the two-line tagline and opens Account from the person button', async () => {
+    mockUseItems.mockReturnValue({ items: sampleItems, status: 'ready' });
+    await render(<HomeScreen />);
+    expect(screen.getByText('EXCUSE?\nDO IT ANYWAY!')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Account' }));
+    expect(mockPush).toHaveBeenCalledWith('/account');
+  });
+
   it('shows all items and the full count when ready', async () => {
     mockUseItems.mockReturnValue({ items: sampleItems, status: 'ready' });
     await render(<HomeScreen />);

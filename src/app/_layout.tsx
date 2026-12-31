@@ -27,6 +27,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.night } }}>
         {/* A confirmation, not a page: fade in over the Item screen instead of sliding in with it. */}
         <Stack.Screen name="delete-item/[id]" options={{ animation: 'fade' }} />
+        <Stack.Screen name="delete-account" options={{ animation: 'fade' }} />
       </Stack>
       {/* Development builds only: lists the built screens so they can be opened on a normal run. */}
       {__DEV__ ? <DevMenu /> : null}
