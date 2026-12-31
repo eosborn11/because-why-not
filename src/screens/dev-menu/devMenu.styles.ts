@@ -23,6 +23,7 @@ export const styles = StyleSheet.create({
     padding: spacing[6],
     gap: spacing[2],
   },
+  list: { gap: spacing[2] },
   heading: { ...typography.tag, color: colors.quiet, marginBottom: spacing[1] },
   row: {
     paddingVertical: spacing[3],

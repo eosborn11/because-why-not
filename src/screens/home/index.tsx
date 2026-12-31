@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowLineDown, FolderSimpleLock } from 'phosphor-react-native';
+import { ArrowLineDown, FolderSimpleLock, User } from 'phosphor-react-native';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,8 +18,8 @@ import { getCompletedCount } from '@/utils/getCompletedCount';
 import { getItemProgress } from '@/utils/getItemProgress';
 import { sortCompletedLast } from '@/utils/sortCompletedLast';
 
-import { addItemHref, completedCountText, copy, itemHref } from './home.functions';
-import { styles } from './home.styles';
+import { accountHref, addItemHref, completedCountText, copy, itemHref } from './home.functions';
+import { accountColor, styles } from './home.styles';
 
 // Home: filled, filtered, empty and loading states.
 export default function HomeScreen() {
@@ -66,7 +66,17 @@ export default function HomeScreen() {
       >
         <View style={styles.brandRow}>
           <BrandLockup />
-          <Text style={styles.tagline}>{copy.tagline}</Text>
+          <View style={styles.editionRow}>
+            <Text style={styles.tagline}>{copy.tagline}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Account"
+              onPress={() => router.push(accountHref)}
+              style={styles.accountButton}
+            >
+              <User size={20} color={accountColor} weight="regular" />
+            </Pressable>
+          </View>
         </View>
 
         <HeroCard layout="home" eyebrow={copy.heroEyebrow} title={copy.heroTitle} motto={copy.heroMotto} />
