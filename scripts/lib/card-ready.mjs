@@ -10,7 +10,9 @@
 
 export const READY_LISTS = ['Design Approved', 'In Development', 'In Review'];
 export const NO_DESIGN_LABELS = ['Logic', 'Data'];
-export const LABELS = ['UI', 'Logic', 'Data'];
+// Security is an extra label that goes next to Logic or Data on security follow-up cards.
+// It changes nothing about the gate: the card's Logic or Data label still decides what it needs.
+export const LABELS = ['UI', 'Logic', 'Data', 'Security'];
 
 export function figmaLinks(card) {
   const text = `${card.desc || ''} ${(card.attachments || []).map((a) => a.url).join(' ')}`;

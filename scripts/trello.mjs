@@ -13,8 +13,8 @@
 //   attach-url <cardId> <url> ["<name>"]     Attach a link (for example a Figma frame) to a card.
 //   archive-card <cardId>                    Archive a card.
 //   card-status <cardId>                     Show list, labels and Figma links; exits 1 if not ready to build.
-//   create-labels                            Create the UI / Logic / Data labels.
-//   label-card <cardId> <UI|Logic|Data>      Label a card.
+//   create-labels                            Create the UI / Logic / Data / Security labels.
+//   label-card <cardId> <UI|Logic|Data|Security>  Label a card.
 //   remove-attachment <cardId> <text>        Remove attachments whose name or link contains <text>.
 //   show-card <cardId>                       Print a card's name, list, labels, description, attachment links and comments (oldest first).
 //   next-card                                Print the next card an agent may build (UI first, dependencies merged).
@@ -212,10 +212,10 @@ async function showCard([cardId]) {
   }, null, 2));
 }
 
-// create-labels  (creates the UI / Logic / Data labels if missing)
+// create-labels  (creates the UI / Logic / Data / Security labels if missing)
 async function createLabels() {
   const existing = await trello('GET', `/boards/${BOARD_ID}/labels`, { fields: 'name', limit: 1000 });
-  const colors = { UI: 'purple', Logic: 'blue', Data: 'green' };
+  const colors = { UI: 'purple', Logic: 'blue', Data: 'green', Security: 'red' };
   for (const name of LABELS) {
     if (existing.some((l) => l.name === name)) {
       console.log(`Label "${name}" already exists`);
@@ -226,7 +226,7 @@ async function createLabels() {
   }
 }
 
-// label-card <cardId> <UI|Logic|Data>
+// label-card <cardId> <UI|Logic|Data|Security>
 async function labelCard([cardId, labelName]) {
   if (!cardId || !LABELS.includes(labelName)) throw new Error(`Usage: label-card <cardId> <${LABELS.join('|')}>`);
   const labels = await trello('GET', `/boards/${BOARD_ID}/labels`, { fields: 'name', limit: 1000 });
