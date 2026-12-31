@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import type { ItineraryCategory } from '@/constants/categories';
+import { useDevState } from '@/hooks/useDevState';
 import { useEntry } from '@/hooks/useEntry';
 
 // Form state and navigation for the Edit itinerary entry screen. The fields start with the entry's values.
@@ -9,6 +10,8 @@ import { useEntry } from '@/hooks/useEntry';
 export function useEditEntry(entryId: string | undefined) {
   const router = useRouter();
   const { entry, item } = useEntry(entryId);
+  // Preview look from the DEV menu: a save that failed.
+  const saveFailed = useDevState(['save-failed']) === 'save-failed';
   const [title, setTitle] = useState(entry?.title ?? '');
   const [category, setCategory] = useState<ItineraryCategory | undefined>(entry?.category);
   const [location, setLocation] = useState(entry?.location ?? '');
@@ -19,6 +22,7 @@ export function useEditEntry(entryId: string | undefined) {
   const goBack = () => router.back();
 
   return {
+    saveFailed,
     entry,
     item,
     title,

@@ -6,7 +6,12 @@ import { useItems } from '@/hooks/useItems';
 import HomeScreen from './index';
 
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+const mockReplace = jest.fn();
+let mockParams: { state?: string } = {};
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush, replace: mockReplace }),
+  useLocalSearchParams: () => mockParams,
+}));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
@@ -15,7 +20,44 @@ jest.mock('@/hooks/useItems');
 const mockUseItems = jest.mocked(useItems);
 
 describe('HomeScreen', () => {
-  beforeEach(() => mockPush.mockClear());
+  beforeEach(() => {
+    mockPush.mockClear();
+    mockReplace.mockClear();
+    mockParams = {};
+  });
+
+  it('shows the load failed look with a Try again button', async () => {
+    mockParams = { state: 'load-failed' };
+    mockUseItems.mockReturnValue({ items: sampleItems, status: 'ready' });
+    await render(<HomeScreen />);
+    expect(screen.getByText("Couldn't load your missions.")).toBeTruthy();
+    expect(screen.queryByText('See Kyoto in spring')).toBeNull();
+    expect(screen.queryByText('1 of 4 completed')).toBeNull();
+    expect(screen.getByText('Check your connection and try again.')).toBeTruthy();
+    expect(screen.getByText('0 of 0 completed')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(mockReplace).toHaveBeenCalledWith('/home');
+  });
+
+  it('shows the load failed look when the list status is failed', async () => {
+    mockUseItems.mockReturnValue({ items: [], status: 'failed' });
+    await render(<HomeScreen />);
+    expect(screen.getByText("Couldn't load your missions.")).toBeTruthy();
+  });
+
+  it('shows the offline message over the list and keeps the items', async () => {
+    mockParams = { state: 'offline' };
+    mockUseItems.mockReturnValue({ items: sampleItems, status: 'ready' });
+    await render(<HomeScreen />);
+    expect(screen.getByText("You're offline. Changes can't be saved right now.")).toBeTruthy();
+    expect(screen.getByText('See Kyoto in spring')).toBeTruthy();
+  });
+
+  it('shows no failure message normally', async () => {
+    mockUseItems.mockReturnValue({ items: sampleItems, status: 'ready' });
+    await render(<HomeScreen />);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 
   it('shows the two-line tagline and opens Account from the person button', async () => {
     mockUseItems.mockReturnValue({ items: sampleItems, status: 'ready' });

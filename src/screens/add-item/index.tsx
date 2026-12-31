@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import BackAndTitleBar from '@/components/BackAndTitleBar';
 import Button from '@/components/Button';
 import CompletedToggle from '@/components/CompletedToggle';
+import FormMessage from '@/components/FormMessage';
 import ItemCategoryChip from '@/components/ItemCategoryChip';
 import TextInput from '@/components/TextInput';
 import { useAddItem } from '@/hooks/useAddItem';
@@ -60,6 +61,7 @@ export default function AddItemScreen() {
             />
             <CompletedToggle value={form.done} onValueChange={form.setDone} />
           </View>
+          {form.saveFailed ? <FormMessage message={copy.saveFailed} /> : null}
         </ScrollView>
         <View style={styles.actions}>
           <Button label={copy.submit} color="blue" onPress={form.onSubmit} />

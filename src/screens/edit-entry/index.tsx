@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import BackAndTitleBar from '@/components/BackAndTitleBar';
 import Button from '@/components/Button';
 import CompletedToggle from '@/components/CompletedToggle';
+import FormMessage from '@/components/FormMessage';
 import ItineraryCategoryChip from '@/components/ItineraryCategoryChip';
 import TextInput from '@/components/TextInput';
 import { useEditEntry } from '@/hooks/useEditEntry';
@@ -74,6 +75,7 @@ export default function EditEntryScreen() {
             />
             <CompletedToggle value={form.done} onValueChange={form.setDone} />
           </View>
+          {form.saveFailed ? <FormMessage message={copy.saveFailed} /> : null}
         </ScrollView>
         <View style={styles.actions}>
           <Button label={copy.submit} onPress={form.onSubmit} />

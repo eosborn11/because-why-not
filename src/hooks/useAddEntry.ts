@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import type { ItineraryCategory } from '@/constants/categories';
+import { useDevState } from '@/hooks/useDevState';
 import { useItem } from '@/hooks/useItem';
 
 // Form state and navigation for the Add itinerary entry screen. Nothing is validated or saved yet:
@@ -9,6 +10,8 @@ import { useItem } from '@/hooks/useItem';
 export function useAddEntry(itemId: string | undefined) {
   const router = useRouter();
   const { item } = useItem(itemId);
+  // Preview look from the DEV menu: a save that failed.
+  const saveFailed = useDevState(['save-failed']) === 'save-failed';
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<ItineraryCategory | undefined>(undefined);
   const [location, setLocation] = useState('');
@@ -19,6 +22,7 @@ export function useAddEntry(itemId: string | undefined) {
   const goBack = () => router.back();
 
   return {
+    saveFailed,
     item,
     title,
     setTitle,

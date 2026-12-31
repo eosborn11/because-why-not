@@ -7,6 +7,7 @@ import type { HeroColor } from '@/components/HeroCard/heroCard.functions';
 export const editItemHref = (id: string) => `/edit-item/${id}` as Href;
 
 export const copy = {
+  toggleFailed: "Couldn't update that entry. Try again.",
   edit: 'Edit',
   progressLabel: 'ITINERARY PROGRESS',
   notesHeading: 'FIELD NOTES',

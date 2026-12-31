@@ -13,4 +13,9 @@ describe('FormMessage', () => {
     await render(<FormMessage tone="warning" message="You're offline." />);
     expect(screen.getByText("You're offline.")).toBeTruthy();
   });
+
+  it('renders the floating red box', async () => {
+    await render(<FormMessage floating message="Couldn't delete this mission. Try again." />);
+    expect(screen.getByText("Couldn't delete this mission. Try again.")).toBeTruthy();
+  });
 });

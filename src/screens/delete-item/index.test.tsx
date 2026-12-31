@@ -5,10 +5,11 @@ import DeleteItemScreen from './index';
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
 let mockId = 'kyoto';
+let mockState: string | undefined;
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: mockBack, replace: mockReplace, push: jest.fn() }),
-  useLocalSearchParams: () => ({ id: mockId }),
+  useLocalSearchParams: () => ({ id: mockId, state: mockState }),
   Redirect: ({ href }: { href: string }) => {
     const { Text } = require('react-native');
     return <Text>{`redirect:${href}`}</Text>;
@@ -23,6 +24,7 @@ describe('DeleteItemScreen', () => {
     mockBack.mockClear();
     mockReplace.mockClear();
     mockId = 'kyoto';
+    mockState = undefined;
   });
 
   it('shows the confirmation copy over the item', async () => {
@@ -50,5 +52,17 @@ describe('DeleteItemScreen', () => {
     mockId = 'nope';
     await render(<DeleteItemScreen />);
     expect(screen.getByText('redirect:/home')).toBeTruthy();
+  });
+
+  it('keeps the dialog open and shows the delete failed message', async () => {
+    mockState = 'delete-failed';
+    await render(<DeleteItemScreen />);
+    expect(screen.getByText("Couldn't delete this mission. Try again.")).toBeTruthy();
+    expect(screen.getByText('ABORT MISSION?')).toBeTruthy();
+  });
+
+  it('shows no failure message normally', async () => {
+    await render(<DeleteItemScreen />);
+    expect(screen.queryByText("Couldn't delete this mission. Try again.")).toBeNull();
   });
 });
