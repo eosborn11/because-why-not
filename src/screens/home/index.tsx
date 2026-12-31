@@ -5,20 +5,23 @@ import { Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BrandLockup from '@/components/BrandLockup';
+import Button from '@/components/Button';
 import FloatingAddButton from '@/components/FloatingAddButton';
+import FormMessage from '@/components/FormMessage';
 import HeroCard from '@/components/HeroCard';
 import ItemCard from '@/components/ItemCard';
 import EmptyState from '@/components/EmptyState';
 import ItemCategoryChip from '@/components/ItemCategoryChip';
 import TerminalLoader from '@/components/TerminalLoader';
 import { colors, itemCategories, spacing } from '@/constants';
+import { useDevState } from '@/hooks/useDevState';
 import { useItems } from '@/hooks/useItems';
 import { filterByCategory, type CategoryFilter } from '@/utils/filterByCategory';
 import { getCompletedCount } from '@/utils/getCompletedCount';
 import { getItemProgress } from '@/utils/getItemProgress';
 import { sortCompletedLast } from '@/utils/sortCompletedLast';
 
-import { accountHref, addItemHref, completedCountText, copy, itemHref } from './home.functions';
+import { OFFLINE_ABOVE_BOTTOM, accountHref, addItemHref, completedCountText, copy, itemHref } from './home.functions';
 import { accountColor, styles } from './home.styles';
 
 // Home: filled, filtered, empty and loading states.
@@ -32,13 +35,19 @@ export default function HomeScreen() {
   const listTop = useRef(0);
   const completedTop = useRef(0);
 
+  // Preview looks from the DEV menu: the list failing to load, and being offline with the list still showing.
+  const devState = useDevState(['load-failed', 'offline']);
+  const failed = status === 'failed' || devState === 'load-failed';
+  const offline = devState === 'offline';
+
   const loading = status === 'loading';
   // Tapping the chip that is already selected goes back to All.
   const toggleCategory = (category: CategoryFilter) =>
     setSelected((current) => (current === category ? 'All' : category));
 
   // The count and the COMPLETED section follow the chosen filter.
-  const visible = filterByCategory(items, selected);
+  // A failed load shows no items, so the count reads 0 of 0 even if the preview has sample items behind it.
+  const visible = failed ? [] : filterByCategory(items, selected);
   const sorted = sortCompletedLast(visible);
   const planned = sorted.filter((item) => !item.completed);
   const completed = sorted.filter((item) => item.completed);
@@ -121,6 +130,12 @@ export default function HomeScreen() {
 
         {loading ? (
           <TerminalLoader />
+        ) : failed ? (
+          <View style={styles.list}>
+            <EmptyState title={copy.loadFailedTitle} description={copy.loadFailedDescription} />
+            {/* Try again would reload the list; for now it just reopens Home without the preview look. */}
+            <Button label={copy.retry} kind="secondary" color="blue" showIcon={false} onPress={() => router.replace('/home')} />
+          </View>
         ) : visible.length === 0 ? (
           <EmptyState />
         ) : (
@@ -138,6 +153,12 @@ export default function HomeScreen() {
           </View>
         )}
       </ScrollView>
+
+      {offline ? (
+        <View pointerEvents="none" style={[styles.offline, { bottom: insets.bottom + OFFLINE_ABOVE_BOTTOM }]}>
+          <FormMessage tone="warning" message={copy.offline} />
+        </View>
+      ) : null}
 
       {loading ? (
         <View pointerEvents="none" style={[styles.hangTight, { bottom: insets.bottom + spacing[2] }]}>

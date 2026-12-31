@@ -37,4 +37,6 @@ export const styles = StyleSheet.create({
   entries: { gap: spacing[2] },
   // The Add button stays pinned under the scrolling content, as in the frames.
   actions: { paddingHorizontal: spacing[6], paddingVertical: spacing[2] },
+  // Figma: the failure message floats 23px above the bottom button's area.
+  toggleError: { position: 'absolute', left: spacing[6], right: spacing[6], bottom: '100%', marginBottom: 23 },
 });

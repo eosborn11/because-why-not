@@ -5,10 +5,11 @@ import EditItemScreen from './index';
 const mockBack = jest.fn();
 const mockPush = jest.fn();
 let mockId = 'kyoto';
+let mockState: string | undefined;
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: mockBack, push: mockPush }),
-  useLocalSearchParams: () => ({ id: mockId }),
+  useLocalSearchParams: () => ({ id: mockId, state: mockState }),
   Redirect: ({ href }: { href: string }) => {
     const { Text } = require('react-native');
     return <Text>{`redirect:${href}`}</Text>;
@@ -23,6 +24,7 @@ describe('EditItemScreen', () => {
     mockBack.mockClear();
     mockPush.mockClear();
     mockId = 'kyoto';
+    mockState = undefined;
   });
 
   it('shows the form copy', async () => {
@@ -64,5 +66,11 @@ describe('EditItemScreen', () => {
     mockId = 'nope';
     await render(<EditItemScreen />);
     expect(screen.getByText('redirect:/home')).toBeTruthy();
+  });
+
+  it('shows the save failed message', async () => {
+    mockState = 'save-failed';
+    await render(<EditItemScreen />);
+    expect(screen.getByText("Couldn't save your mission. Your changes are still here. Try again.")).toBeTruthy();
   });
 });

@@ -13,6 +13,7 @@ export const copy = {
   notesLabel: 'NOTES · OPTIONAL',
   notesPlaceholder: 'What’s the story behind this one?',
   submit: 'Add to my list',
+  saveFailed: "Couldn't save your mission. Your changes are still here. Try again.",
 } as const;
 
 // The frames lay the Mission Type chips out in two rows of two.

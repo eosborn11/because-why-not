@@ -74,7 +74,7 @@ export const sampleItems: SampleItem[] = [
 ];
 
 // Which Home state the UI cards show. Change this constant to see the empty and loading frames.
-export type HomeStatus = 'ready' | 'empty' | 'loading';
+export type HomeStatus = 'ready' | 'empty' | 'loading' | 'failed';
 export const homeStatus = 'ready' as HomeStatus;
 
 // The signed-in person on the Account frames. The Auth Logic card replaces it with the real session.

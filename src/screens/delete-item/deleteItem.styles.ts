@@ -14,6 +14,9 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing[6],
     paddingTop: spacing[8],
   },
+  dialogWrap: { position: 'relative' },
+  // Figma: the message starts 11.5px under the dialog.
+  deleteError: { position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 11.5 },
   dialog: {
     padding: spacing[5],
     gap: spacing[4],

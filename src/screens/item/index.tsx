@@ -7,11 +7,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import BackAndTitleBar from '@/components/BackAndTitleBar';
 import Button from '@/components/Button';
 import EmptyState from '@/components/EmptyState';
+import FormMessage from '@/components/FormMessage';
 import HeroCard from '@/components/HeroCard';
 import ItineraryCategoryChip from '@/components/ItineraryCategoryChip';
 import ItineraryEntryCard from '@/components/ItineraryEntryCard';
 import ProgressMeter from '@/components/ProgressMeter';
 import { colors } from '@/constants';
+import { useDevState } from '@/hooks/useDevState';
 import { useItem } from '@/hooks/useItem';
 import { getItemProgress } from '@/utils/getItemProgress';
 
@@ -36,6 +38,8 @@ export default function ItemScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { item, index, total } = useItem(id);
+  // Preview look from the DEV menu: marking an entry done failed and went back.
+  const toggleFailed = useDevState(['toggle-failed']) === 'toggle-failed';
   const [filter, setFilter] = useState<ItineraryFilter>('All');
 
   // No frame shows an unknown id, so it just goes back to Home.
@@ -126,6 +130,11 @@ export default function ItemScreen() {
       </ScrollView>
 
       <View style={styles.actions}>
+        {toggleFailed ? (
+          <View style={styles.toggleError}>
+            <FormMessage floating message={copy.toggleFailed} />
+          </View>
+        ) : null}
         <Button
           label={itineraryCopy.addButton}
           kind="secondary"

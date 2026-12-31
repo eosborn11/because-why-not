@@ -3,16 +3,33 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import AddItemScreen from './index';
 
 const mockBack = jest.fn();
+let mockParams: { state?: string } = {};
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: mockBack }),
+  useLocalSearchParams: () => mockParams,
 }));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
 }));
 
 describe('AddItemScreen', () => {
-  beforeEach(() => mockBack.mockClear());
+  beforeEach(() => {
+    mockBack.mockClear();
+    mockParams = {};
+  });
+
+  it('shows the save failed message and keeps what was typed', async () => {
+    mockParams = { state: 'save-failed' };
+    await render(<AddItemScreen />);
+    expect(screen.getByText("Couldn't save your mission. Your changes are still here. Try again.")).toBeTruthy();
+    expect(screen.getByPlaceholderText('Mission Name?').props.value).toBe('See Kyoto in spring');
+  });
+
+  it('shows no failure message normally', async () => {
+    await render(<AddItemScreen />);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 
   it('shows the form copy', async () => {
     await render(<AddItemScreen />);

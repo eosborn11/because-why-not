@@ -18,6 +18,12 @@ export const styles = StyleSheet.create({
 
 // Figma: 12% tint with a 60% border. The warning box floats over lists, so its fill is opaque:
 // 12% orange already mixed into the panel color (the tint alone would show the list through it).
+// A red box that floats over other content (Delete failed, Toggle failed) is solid too: the same 12% red
+// mixed into the dark base the frames draw under it.
+export const floatingErrorBox = StyleSheet.create({
+  box: { backgroundColor: 'rgb(50, 29, 50)' },
+}).box;
+
 export const toneStyles = {
   error: StyleSheet.create({
     box: { backgroundColor: withAlpha(colors.error, 0.12), borderColor: withAlpha(colors.error, 0.6) },

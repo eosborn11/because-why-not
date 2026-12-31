@@ -2,6 +2,7 @@ import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 
 import type { ItemCategory } from '@/constants/categories';
+import { useDevState } from '@/hooks/useDevState';
 import { useItem } from '@/hooks/useItem';
 
 // The Delete item confirmation opens over the item with its id in the route.
@@ -13,6 +14,8 @@ export const deleteItemHref = (id: string) => `/delete-item/${id}` as Href;
 export function useEditItem(id: string | undefined) {
   const router = useRouter();
   const { item } = useItem(id);
+  // Preview look from the DEV menu: a save that failed.
+  const saveFailed = useDevState(['save-failed']) === 'save-failed';
   const [name, setName] = useState(item?.title ?? '');
   const [category, setCategory] = useState<ItemCategory | undefined>(item?.category);
   const [notes, setNotes] = useState(item?.notes ?? '');
@@ -22,6 +25,7 @@ export function useEditItem(id: string | undefined) {
   const goBack = () => router.back();
 
   return {
+    saveFailed,
     item,
     name,
     setName,

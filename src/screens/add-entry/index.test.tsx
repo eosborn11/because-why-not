@@ -4,10 +4,11 @@ import AddEntryScreen from './index';
 
 const mockBack = jest.fn();
 let mockItemId = 'kyoto';
+let mockState: string | undefined;
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: mockBack }),
-  useLocalSearchParams: () => ({ itemId: mockItemId }),
+  useLocalSearchParams: () => ({ itemId: mockItemId, state: mockState }),
   Redirect: ({ href }: { href: string }) => {
     const { Text } = require('react-native');
     return <Text>{`redirect:${href}`}</Text>;
@@ -53,5 +54,12 @@ describe('AddEntryScreen', () => {
     mockItemId = 'nope';
     await render(<AddEntryScreen />);
     expect(screen.getByText('redirect:/home')).toBeTruthy();
+  });
+
+  it('shows the save failed message', async () => {
+    mockState = 'save-failed';
+    await render(<AddEntryScreen />);
+    expect(screen.getByText("Couldn't save your mission. Your changes are still here. Try again.")).toBeTruthy();
+    mockState = undefined;
   });
 });
