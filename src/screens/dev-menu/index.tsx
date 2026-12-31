@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Modal, Pressable, Text } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing } from '@/constants';
@@ -13,6 +13,7 @@ import { styles } from './devMenu.styles';
 export default function DevMenu() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const [open, setOpen] = useState(false);
 
   const go = (screen: DevScreen) => {
@@ -36,11 +37,14 @@ export default function DevMenu() {
           {/* A Pressable (not a View) so taps on the sheet itself do not reach the backdrop and close it. */}
           <Pressable onPress={() => {}} style={[styles.sheet, { paddingBottom: insets.bottom + spacing[6] }]}>
             <Text style={styles.heading}>BUILT SCREENS</Text>
-            {devScreens.map((screen) => (
-              <Pressable key={String(screen.href)} accessibilityRole="button" onPress={() => go(screen)} style={styles.row}>
-                <Text style={styles.rowLabel}>{screen.label}</Text>
-              </Pressable>
-            ))}
+            {/* The list outgrew the screen, so it scrolls inside a capped height. */}
+            <ScrollView style={{ maxHeight: height * 0.7 }} contentContainerStyle={styles.list}>
+              {devScreens.map((screen) => (
+                <Pressable key={String(screen.href)} accessibilityRole="button" onPress={() => go(screen)} style={styles.row}>
+                  <Text style={styles.rowLabel}>{screen.label}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
           </Pressable>
         </Pressable>
       </Modal>
